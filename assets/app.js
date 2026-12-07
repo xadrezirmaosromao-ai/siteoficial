@@ -537,6 +537,7 @@ var PARTICULAR_ESGOTADO = true;
       if (et.inaugural) {
         if (lv) btns = '<a class="btn btn-primary" href="' + FORM_URL + '" target="_blank" rel="noopener noreferrer">Fazer inscrição</a>';
         if (h <= et.data) btns += '<a class="btn btn-outline" href="' + linkWA(MSG.inaugural) + '" target="_blank" rel="noopener noreferrer">' + ICON.wa + "Tirar dúvidas</a>";
+        else btns = '<button class="btn btn-outline" data-scroll="galeria">Ver fotos da edição</button>';
       } else if (h <= et.data) {
         btns = '<a class="btn btn-primary" href="' + waAviso(et) + '" target="_blank" rel="noopener noreferrer">' + ICON.wa + "Quero ser avisado</a>";
       }
@@ -559,7 +560,7 @@ var PARTICULAR_ESGOTADO = true;
     }
     const T = {
       geral(et, h) {
-        if (et.inaugural) return '<p class="ed-lead">Torneio de xadrez rápido válido para rating FIDE e CBX, com premiação em dinheiro na categoria Geral e medalhas para Sub18, Sub14 e Sub10.</p><div class="facts-grid">' +
+        if (et.inaugural) return '<p class="ed-lead">' + (h > et.data ? "Edição realizada em 5 de dezembro de 2026. " : "") + 'Torneio de xadrez rápido válido para rating FIDE e CBX, com premiação em dinheiro na categoria Geral e medalhas para Sub18, Sub14 e Sub10.</p><div class="facts-grid">' +
           fact("calendar-days", "Data", "Sábado, 05/12/2026", "Credenciamento às 8h") +
           fact("map-pin", "Local", "Ginásio Poliesportivo Jorge Curi", 'Av. Barão do Rio Branco, 2-470, Caxambu (MG). Estacionamento em frente. <a class="link" href="' + MAP_URL + '" target="_blank" rel="noopener noreferrer">Ver no mapa</a>') +
           fact("swords", "Formato", "Sistema Suíço, 6 rodadas", "Torneio único, todas as categorias jogando juntas") +
@@ -790,7 +791,7 @@ var PARTICULAR_ESGOTADO = true;
         if (key === "exp") {
           tween(n, key, 50); p.textContent = "/ aula"; sub.textContent = "pagamento único";
           list.innerHTML = ["Uma aula em grupo, aos sábados, às 15h30", "Conheça a metodologia antes de escolher um plano", "Totalmente opcional"].map(li).join("");
-          btn.textContent = "Agendar aula experimental"; btn.href = linkWA(MSG.aulaExperimental); btn.dataset.form = "experimental";
+          btn.textContent = "Agendar aula experimental"; btn.href = linkWA(MSG.aulaExperimental); btn.dataset.insc = "experimental";
           foot.textContent = "A aula experimental é facultativa. Você pode começar direto por um dos planos.";
           return;
         }
@@ -803,11 +804,11 @@ var PARTICULAR_ESGOTADO = true;
         const nome = key === "turma" ? "Turma" : "Particular";
         if (key === "particular" && PARTICULAR_ESGOTADO) {
           c.classList.add("soldout");
-          btn.textContent = "Entrar na lista de espera"; btn.href = linkWA(MSG.listaEspera); btn.dataset.form = "espera";
+          btn.textContent = "Entrar na lista de espera"; btn.href = linkWA(MSG.listaEspera); btn.dataset.insc = "espera";
           foot.textContent = "Vagas esgotadas neste início. Entre na lista de espera e avisamos quando abrir um horário.";
           return;
         }
-        btn.textContent = "Garantir minha vaga"; btn.href = linkWA(MSG.plano(nome, NOME_PER[per])); btn.dataset.form = "plano:" + nome + ":" + NOME_PER[per];
+        btn.textContent = "Garantir minha vaga"; btn.href = linkWA(MSG.plano(nome, NOME_PER[per])); btn.dataset.insc = "plano:" + nome + ":" + NOME_PER[per];
         foot.textContent = "";
       });
     }
@@ -857,7 +858,7 @@ var PARTICULAR_ESGOTADO = true;
       DIAS_Q.forEach(([key, , nome]) => {
         const [k, label, acao] = status(key, ini);
         const msg = k === "full" ? MSG.horarioEspera(nome, ini) : MSG.horario(nome, ini);
-        html += '<td><a class="sc s-' + k + '" data-origem="horario-' + key + "-" + ini + '" data-form="' + (k === "full" ? "esperaHorario" : "horario") + ":" + key + "-" + ini + '" target="_blank" rel="noopener noreferrer" href="' + linkWA(msg) +
+        html += '<td><a class="sc s-' + k + '" data-origem="horario-' + key + "-" + ini + '" data-insc="' + (k === "full" ? "esperaHorario" : "horario") + ":" + key + "-" + ini + '" target="_blank" rel="noopener noreferrer" href="' + linkWA(msg) +
           '" aria-label="' + nome + ", das " + ini + " às " + fim + ": " + label.toLowerCase() + (k === "full" ? ". Entrar na lista de espera pelo WhatsApp" : ". Reservar pelo WhatsApp") +
           '"><span class="sc-name">' + label + '</span><span class="sc-st">' + acao + "</span></a></td>";
       });
@@ -967,10 +968,87 @@ var PARTICULAR_ESGOTADO = true;
       setTimeout(close, 300);
     });
     document.addEventListener("click", (e) => {
-      const a = e.target.closest("[data-form]");
+      const a = e.target.closest("[data-insc]");
       if (!a || dlg.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey) return;
       e.preventDefault();
-      open(a.dataset.form);
+      open(a.dataset.insc);
+    });
+  })();
+
+  /* ───────── Campeonatos: textos que mudam quando abrem as inscrições de 2027 ───────── */
+  (function inscricoes2027() {
+    const pa = $("#pa-date span");
+    if (pa && hojeLocal() >= ETAPAS27[0].lotes[0].a) pa.textContent = "Inscrições abertas";
+  })();
+
+  /* ───────── Topo da aba Campeonatos: próxima edição ───────── */
+  (function proximaEdicao() {
+    const box = $("#ph-next");
+    if (!box) return;
+    const h = hojeLocal(), et = getProximaEtapa(h);
+    if (!et) return;
+    const extenso = (s) => { const [y, m, d] = s.split("-").map(Number); return (d === 1 ? "1º" : d) + " de " + MESES[m - 1].toLowerCase() + " de " + y; };
+    const first = et.lotes[0], last = et.lotes[et.lotes.length - 1], lv = getLoteVigente(et, h);
+    const quando = DIAS[diaSemana(et.data)] + ", " + extenso(et.data);
+    $("#ph-ed").textContent = et.edicao;
+    $("#ph-glyph").textContent = et.glyph || "\u265A";
+    $("#ph-kicker").textContent = "Próxima edição · " + (et.inaugural ? "Edição inaugural" : "Circuito " + et.ano);
+    $("#ph-date").textContent = quando.charAt(0).toUpperCase() + quando.slice(1);
+    let st, price, cta, msg, live = false;
+    if (h < first.a) {
+      st = "Inscrições a partir de " + extenso(first.a); price = "A partir de " + money(first.v);
+      cta = "Quero ser avisado"; msg = "Olá! Quero ser avisado quando abrirem as inscrições da " + et.edicao + " do Caxambu Chess Open " + et.ano + ".";
+    } else if (lv) {
+      st = "Inscrições abertas · " + lv.n + "º lote até " + fmtDM(lv.ate); price = money(lv.val) + " no " + lv.n + "º lote"; live = true;
+      cta = "Quero me inscrever"; msg = "Olá! Quero me inscrever na " + et.edicao + " do Caxambu Chess Open (" + fmtData(et.data) + ").";
+    } else if (h < et.data) {
+      st = "Inscrições encerradas em " + fmtDM(last.b); price = "";
+      cta = "Tirar dúvidas"; msg = "Olá! Tenho uma dúvida sobre a " + et.edicao + " do Caxambu Chess Open (" + fmtData(et.data) + ").";
+    } else {
+      st = "É hoje!"; price = ""; live = true;
+      cta = "Tirar dúvidas"; msg = "Olá! Tenho uma dúvida sobre a " + et.edicao + " do Caxambu Chess Open de hoje.";
+    }
+    $("#ph-insc").textContent = st;
+    $("#ph-price").textContent = price;
+    $("#ph-price").parentElement.hidden = !price;
+    $("#ph-status").classList.toggle("live", live);
+    $("#ph-cta-t").textContent = cta;
+    $("#ph-cta").href = linkWA(msg);
+  })();
+
+  /* ───────── Galeria da edição inaugural ───────── */
+  (function galeria() {
+    const gal = $("#gal"), lb = $("#lb");
+    if (!gal || !lb) return;
+    const items = $$(".gal-btn", gal), img = $("#lb-img"), cap = $("#lb-cap"), num = $("#lb-n");
+    let i = 0, x0 = null, swiped = false;
+    function show(k) {
+      i = (k + items.length) % items.length;
+      const b = items[i], im = $("img", b);
+      img.src = im.currentSrc || im.src; img.alt = im.alt;
+      cap.textContent = b.dataset.cap; num.textContent = i + 1 + " de " + items.length;
+    }
+    items.forEach((b, k) => b.addEventListener("click", () => {
+      show(k);
+      if (typeof lb.showModal !== "function") { window.open(img.src, "_blank"); return; }
+      document.body.classList.add("dlg-open"); lb.showModal();
+    }));
+    $("#lb-prev").addEventListener("click", () => show(i - 1));
+    $("#lb-next").addEventListener("click", () => show(i + 1));
+    $("#lb-x").addEventListener("click", () => lb.close());
+    lb.addEventListener("close", () => document.body.classList.remove("dlg-open"));
+    lb.addEventListener("click", (e) => { if (swiped) { swiped = false; return; } if (e.target === lb) lb.close(); });
+    lb.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1); } if (e.key === "ArrowRight") { e.preventDefault(); show(i + 1); } });
+    lb.addEventListener("pointerdown", (e) => { x0 = e.clientX; });
+    lb.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) { swiped = true; show(i + (dx < 0 ? 1 : -1)); }
+    });
+    const more = $("#gal-more");
+    if (more) more.addEventListener("click", () => {
+      gal.classList.add("all"); more.parentElement.hidden = true;
+      const next = items[6]; if (next) next.focus({ preventScroll: true });
     });
   })();
 
@@ -1146,12 +1224,12 @@ var PARTICULAR_ESGOTADO = true;
       if (ticking) return; ticking = true;
       requestAnimationFrame(() => {
         const y = window.scrollY;
-        const hero = $(".hero, .a-hero"), inHero = hero && y < hero.offsetHeight * 0.75;
+        const hero = $(".hero, .a-hero, .ph-next"), inHero = hero && y < hero.offsetHeight * 0.75;
         if (Math.abs(y - lastY) > 6 || inHero) { fab.classList.toggle("away", inHero || (y > lastY && y > 200)); lastY = y; }
         ticking = false;
       });
     }, { passive: true });
-    if ($(".hero, .a-hero")) fab.classList.add("away");
+    if ($(".hero, .a-hero, .ph-next")) fab.classList.add("away");
   })();
 
   /* ───────── Etiquetas da linha do tempo ───────── */
@@ -1185,7 +1263,7 @@ var PARTICULAR_ESGOTADO = true;
   /* ───────── Analytics (Vercel): cliques no WhatsApp ───────── */
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="https://wa.me/"]');
-    if (a && !a.dataset.form && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || a.dataset.origem || "plano") + "@" + current } });
+    if (a && !a.dataset.insc && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || a.dataset.origem || "plano") + "@" + current } });
   });
 
   /* ───────── Início ───────── */
