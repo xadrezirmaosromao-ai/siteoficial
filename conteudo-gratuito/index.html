@@ -5,13 +5,13 @@
 <script>try{var t=localStorage.getItem("ir-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Conteúdo gratuito de xadrez | Irmãos Romão</title>
-<meta name="description" content="Aulas de xadrez gratuitas no YouTube e conteúdo novo todos os dias no Instagram.">
+<meta name="description" content="Vídeos de xadrez gratuitos de segunda a sábado, live no fim de semana e conteúdo diário no Instagram.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="Academia de Xadrez Irmãos Romão">
 <meta property="og:title" content="Conteúdo gratuito de xadrez | Irmãos Romão">
-<meta property="og:description" content="Aulas de xadrez gratuitas no YouTube e conteúdo novo todos os dias no Instagram.">
+<meta property="og:description" content="Vídeos de xadrez gratuitos de segunda a sábado, live no fim de semana e conteúdo diário no Instagram.">
 <link rel="canonical" href="https://xadrezirmaosromao.vercel.app/conteudo-gratuito/">
 <meta property="og:url" content="https://xadrezirmaosromao.vercel.app/conteudo-gratuito/">
 <meta property="og:image" content="https://xadrezirmaosromao.vercel.app/og-irmaos-romao.jpg">
@@ -58,7 +58,7 @@
 <main class="view active" id="view-conteudo-gratuito" data-view="conteudo-gratuito">
   <div class="page-head container">
     <h1>Conteúdo gratuito</h1>
-    <p>Aulas de xadrez gratuitas no YouTube e conteúdo novo todos os dias no Instagram.</p>
+    <p>Vídeos novos de segunda a sábado, live no fim de semana e conteúdo diário no Instagram.</p>
   </div>
 
   <div class="container">
@@ -66,7 +66,39 @@
     <div class="fv-cap"><b id="fv-title"></b><a class="link small" id="fv-link" target="_blank" rel="noopener noreferrer">Ver no YouTube</a></div>
   </div>
 
-  <section class="section">
+
+  <section class="section" id="programacao" style="padding-top:56px">
+    <div class="container">
+      <h2>Programação da semana</h2>
+      <p class="lead">Vídeo novo de segunda a sábado e uma live no fim de semana para quem quer ver o conteúdo da semana antes de todo mundo.</p>
+      <div class="live-card">
+        <div class="live-main">
+          <span class="live-badge"><span class="live-dot" aria-hidden="true"></span>Live</span>
+          <h3>Acesso antecipado ao conteúdo da semana</h3>
+          <p class="live-when"><i data-lucide="calendar-clock" class="ico-sm"></i>Sábado ou domingo, às 16h30</p>
+          <p>Na live, gravamos ao vivo os conteúdos que vão ao ar durante a semana. Quem acompanha assiste a tudo antes de os vídeos serem publicados.</p>
+        </div>
+        <div class="live-cta">
+          <p>Siga a academia para saber quando a live começa:</p>
+          <div class="btn-row">
+            <a class="btn btn-primary" data-href="youtubeSub" target="_blank" rel="noopener noreferrer"><i data-lucide="youtube"></i>YouTube</a>
+            <a class="btn btn-outline" data-href="instagram" target="_blank" rel="noopener noreferrer"><i data-lucide="instagram"></i>Instagram</a>
+          </div>
+        </div>
+      </div>
+      <ol class="wk" id="wk" aria-label="Vídeos da semana">
+        <li class="wk-d" data-dow="1"><span class="wk-day">Segunda</span><span class="wk-time">12h</span><b>Vídeo variado</b><small>Partidas, mentalidade e descontração</small></li>
+        <li class="wk-d t-aula" data-dow="2"><span class="wk-day">Terça</span><span class="wk-time">12h</span><b>Aula de xadrez</b><small>Nova aula da série</small></li>
+        <li class="wk-d" data-dow="3"><span class="wk-day">Quarta</span><span class="wk-time">12h</span><b>Vídeo variado</b><small>Partidas, mentalidade e descontração</small></li>
+        <li class="wk-d t-aula" data-dow="4"><span class="wk-day">Quinta</span><span class="wk-time">12h</span><b>Aula de xadrez</b><small>Nova aula da série</small></li>
+        <li class="wk-d" data-dow="5"><span class="wk-day">Sexta</span><span class="wk-time">12h</span><b>Vídeo variado</b><small>Partidas, mentalidade e descontração</small></li>
+        <li class="wk-d t-aula" data-dow="6"><span class="wk-day">Sábado</span><span class="wk-time">15h</span><b>Aula de xadrez</b><small>Nova aula da série</small></li>
+      </ol>
+      <div class="wk-legend" aria-hidden="true"><span class="lg-aula">Aula de xadrez</span><span class="lg-var">Análise de partidas, mentalidade e descontração</span></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
     <div class="container">
       <div class="channel-head"><i data-lucide="youtube"></i>YouTube</div>
       <h2 style="margin-top:10px">Vídeos com aulas de xadrez gratuitas</h2>
@@ -76,10 +108,6 @@
         <div class="card feature"><div class="f-ico"><i data-lucide="book-open"></i></div><h3>Aberturas</h3><p>Repertório explicado do começo ao fim, como a Ruy Lopez e a Índia do Rei.</p></div>
         <div class="card feature"><div class="f-ico"><i data-lucide="trophy"></i></div><h3>Partidas famosas</h3><p>Análises de jogos de grandes mestres e o que aprender com eles.</p></div>
         <div class="card feature"><div class="f-ico"><i data-lucide="swords"></i></div><h3>Estratégia e ataque</h3><p>Conceitos para planejar, atacar e decidir melhor no tabuleiro.</p></div>
-      </div>
-      <div class="agenda">
-        <div class="week" id="week"></div>
-        <p>Vídeos novos toda terça e quinta às 12h e aos sábados às 15h.</p>
       </div>
       <h3 style="margin-top:56px;font-size:1.5rem">Vídeos em destaque</h3>
       <div class="vgrid" id="vgrid"></div>

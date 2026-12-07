@@ -326,9 +326,12 @@ var PARTICULAR_ESGOTADO = true;
     $("#fv-title").textContent = fv.t;
     $("#fv-link").href = watch(fv.id);
     $("#vgrid").innerHTML = VIDEOS.map((v) => '<a class="vcard" href="' + watch(v.id) + '" target="_blank" rel="noopener noreferrer"><div class="vthumb"><img src="' + v.img + '" alt="" loading="lazy"><span class="mini-play">' + ICON.play + '</span></div><div class="vtitle">' + v.t + "</div></a>").join("");
-    const wk = [["D"], ["S"], ["T", "12h"], ["Q"], ["Q", "12h"], ["S"], ["S", "15h"]];
-    const nomes = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
-    $("#week").innerHTML = wk.map((d, i) => '<div class="wd' + (d[1] ? " on" : "") + '" aria-label="' + nomes[i] + (d[1] ? ", vídeo novo às " + d[1] : "") + '">' + d[0] + "<small>" + (d[1] || "") + "</small></div>").join("");
+    const hoje = new Date().getDay();
+    $$("#wk .wk-d").forEach((d) => {
+      if (Number(d.dataset.dow) !== hoje) return;
+      d.classList.add("today");
+      d.insertAdjacentHTML("afterbegin", '<span class="wk-today">Hoje</span>');
+    });
   })();
 
   /* ───────── Próxima edição (Início) ───────── */
