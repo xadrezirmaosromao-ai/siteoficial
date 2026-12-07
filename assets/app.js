@@ -1,3 +1,22 @@
+/* ═════════════════════════════════════════════════════════════
+   VAGAS DAS AULAS: atualize aqui
+   ─────────────────────────────────────────────────────────────
+   Número de alunos em cada horário (de 0 a 5).
+   O quadro da página Aulas mostra sozinho:
+     0, 1 ou 2 alunos  → "Vagas abertas"
+     3 ou 4 alunos     → "Últimas vagas"
+     5 alunos          → "Esgotado"
+   PARTICULAR_ESGOTADO: true mostra o plano Particular como esgotado,
+   com o botão de lista de espera. Troque para false quando abrir vagas.
+   ═════════════════════════════════════════════════════════════ */
+var ALUNOS_POR_HORARIO = {
+  terca:  { "18h30": 0, "19h30": 0, "20h30": 0 },
+  quinta: { "18h30": 0, "19h30": 0, "20h30": 0 },
+  sexta:  { "18h30": 0, "19h30": 0, "20h30": 0 },
+};
+var VAGAS_POR_HORARIO = 5;
+var PARTICULAR_ESGOTADO = true;
+
 (function () {
   "use strict";
   document.documentElement.classList.add("js");
@@ -39,14 +58,17 @@
   const WA_NUM = "5535920010728";
   const MSG = {
     geral: "Olá! Vim pelo site da Academia de Xadrez Irmãos Romão e gostaria de mais informações.",
-    aulaExperimental: "Olá! Vim pelo site e quero agendar uma aula experimental.",
+    aulaExperimental: "Olá! Vim pelo site e quero agendar uma aula experimental (sábado, às 15h30).",
     indicacao: "Olá! Sou aluno da academia e quero indicar um amigo.",
     campeonatos: "Olá! Quero ser avisado quando abrirem as inscrições do Caxambu Chess Open 2027.",
     planoAnual: "Olá! Tenho interesse no plano anual 2027 do Caxambu Chess Open (4 edições com 10% de desconto).",
     inaugural: "Olá! Tenho uma dúvida sobre o Caxambu Chess Open de 5 de dezembro.",
-    plano: (nome, periodo) => "Olá! Vim pelo site e quero garantir minha vaga no plano " + nome + " (" + periodo + ") para as turmas de fevereiro.",
+    plano: (nome, periodo) => "Olá! Vim pelo site e quero garantir minha vaga no plano " + nome + " (" + periodo + ") para as aulas de fevereiro.",
     inscricao: "Olá! Vim pelo site e quero me inscrever nas aulas de xadrez que começam em fevereiro de 2027.",
     patrocinio: "Olá! Vim pelo site e tenho interesse em patrocinar o Caxambu Chess Open. Gostaria de conhecer as oportunidades de patrocínio.",
+    listaEspera: "Olá! Vim pelo site e quero entrar na lista de espera do plano Particular.",
+    horario: (dia, hora) => "Olá! Vim pelo site e quero reservar o horário de " + dia + ", às " + hora + ", nas aulas que começam em fevereiro de 2027.",
+    horarioEspera: (dia, hora) => "Olá! Vim pelo site e quero entrar na lista de espera do horário de " + dia + ", às " + hora + ".",
   };
   const linkWA = (m) => "https://wa.me/" + WA_NUM + (m ? "?text=" + encodeURIComponent(m) : "");
   const LINKS = {
@@ -747,7 +769,7 @@
     const wrap = $("#plans");
     const card = (key, nome, feat) =>
       '<article class="plan' + (feat ? " feat" : "") + '" data-plan="' + key + '">' +
-      (feat ? '<span class="plan-badge">' + ICON.star + "Recomendado</span>" : key === "exp" ? '<span class="plan-badge opt">Opcional</span>' : "") +
+      (feat ? '<span class="plan-badge">' + ICON.star + "Recomendado</span>" : key === "exp" ? '<span class="plan-badge opt">Opcional</span>' : key === "particular" && PARTICULAR_ESGOTADO ? '<span class="plan-badge sold">Esgotado</span>' : "") +
       '<div class="plan-name">' + nome + '</div><div class="plan-price"><span class="n" data-n></span><span class="p" data-p></span></div>' +
       '<div class="plan-sub" data-sub></div><ul data-list></ul><hr><a class="btn btn-block ' + (feat ? "btn-primary" : "btn-outline") + '" target="_blank" rel="noopener noreferrer" data-btn></a><p class="plan-foot" data-foot></p></article>';
     wrap.innerHTML = card("exp", "AULA EXPERIMENTAL", false) + card("turma", "TURMA", true) + card("particular", "PARTICULAR", false);
@@ -767,19 +789,25 @@
         const n = $("[data-n]", c), p = $("[data-p]", c), sub = $("[data-sub]", c), list = $("[data-list]", c), btn = $("[data-btn]", c), foot = $("[data-foot]", c);
         if (key === "exp") {
           tween(n, key, 50); p.textContent = "/ aula"; sub.textContent = "pagamento único";
-          list.innerHTML = ["Uma aula avulsa", "Conheça a metodologia antes de escolher um plano", "Totalmente opcional"].map(li).join("");
-          btn.textContent = "Agendar aula experimental"; btn.href = linkWA(MSG.aulaExperimental);
+          list.innerHTML = ["Uma aula em grupo, aos sábados, às 15h30", "Conheça a metodologia antes de escolher um plano", "Totalmente opcional"].map(li).join("");
+          btn.textContent = "Agendar aula experimental"; btn.href = linkWA(MSG.aulaExperimental); btn.dataset.form = "experimental";
           foot.textContent = "A aula experimental é facultativa. Você pode começar direto por um dos planos.";
           return;
         }
         const d = P[key][per];
         tween(n, key, d[0]); p.textContent = "/ mês";
         sub.textContent = per === "mensal" ? "cobrado mensalmente" : per === "trimestral" ? money(d[1]) + " a cada 3 meses, economia de " + money(d[2]) : money(d[1]) + " por ano, economia de " + money(d[2]);
-        const items = [key === "turma" ? "Aulas em turma" : "Aulas individuais", "Duas aulas por semana", "Grupo no WhatsApp", "Material de estudo", "Diagnóstico inicial", "Acompanhamento trimestral da evolução"];
+        const items = [key === "turma" ? "Aulas em grupo, com até 5 alunos" : "Aulas individuais", "Duas aulas por semana", "Grupo no WhatsApp", "Material de estudo", "Diagnóstico inicial", "Acompanhamento trimestral da evolução"];
         if (per !== "mensal") items.push("Plano de estudo em casa em janeiro, julho e dezembro");
         list.innerHTML = items.map(li).join("");
         const nome = key === "turma" ? "Turma" : "Particular";
-        btn.textContent = "Garantir minha vaga"; btn.href = linkWA(MSG.plano(nome, NOME_PER[per]));
+        if (key === "particular" && PARTICULAR_ESGOTADO) {
+          c.classList.add("soldout");
+          btn.textContent = "Entrar na lista de espera"; btn.href = linkWA(MSG.listaEspera); btn.dataset.form = "espera";
+          foot.textContent = "Vagas esgotadas neste início. Entre na lista de espera e avisamos quando abrir um horário.";
+          return;
+        }
+        btn.textContent = "Garantir minha vaga"; btn.href = linkWA(MSG.plano(nome, NOME_PER[per])); btn.dataset.form = "plano:" + nome + ":" + NOME_PER[per];
         foot.textContent = "";
       });
     }
@@ -807,6 +835,143 @@
       requestAnimationFrame(moveThumb);
       onVisible(wrap, () => { wrap.classList.remove("pre-in"); wrap.classList.add("in"); }, { threshold: 0.2 });
     };
+  })();
+
+  /* ───────── Quadro de horários e vagas ───────── */
+  const DIAS_Q = [["terca", "Terça", "terça-feira"], ["quinta", "Quinta", "quinta-feira"], ["sexta", "Sexta", "sexta-feira"]];
+  const HORAS = [["18h30", "19h30"], ["19h30", "20h30"], ["20h30", "21h30"]];
+  const livresEm = (dia, hora) => {
+    const max = Number(VAGAS_POR_HORARIO) || 5;
+    return max - Math.max(0, Math.min(max, Number((ALUNOS_POR_HORARIO[dia] || {})[hora]) || 0));
+  };
+  (function horarios() {
+    const box = $("#tt");
+    if (!box) return;
+    const status = (dia, hora) => {
+      const livres = livresEm(dia, hora);
+      return livres === 0 ? ["full", "Esgotado", "Lista de espera"] : livres <= 2 ? ["last", "Últimas vagas", "Reservar"] : ["open", "Vagas abertas", "Reservar"];
+    };
+    let html = '<thead><tr><th scope="col">Horário</th>' + DIAS_Q.map((d) => '<th scope="col">' + d[1] + "</th>").join("") + "</tr></thead><tbody>";
+    HORAS.forEach(([ini, fim]) => {
+      html += '<tr><th scope="row" class="sc-time"><b>' + ini + "</b><small>às " + fim + "</small></th>";
+      DIAS_Q.forEach(([key, , nome]) => {
+        const [k, label, acao] = status(key, ini);
+        const msg = k === "full" ? MSG.horarioEspera(nome, ini) : MSG.horario(nome, ini);
+        html += '<td><a class="sc s-' + k + '" data-origem="horario-' + key + "-" + ini + '" data-form="' + (k === "full" ? "esperaHorario" : "horario") + ":" + key + "-" + ini + '" target="_blank" rel="noopener noreferrer" href="' + linkWA(msg) +
+          '" aria-label="' + nome + ", das " + ini + " às " + fim + ": " + label.toLowerCase() + (k === "full" ? ". Entrar na lista de espera pelo WhatsApp" : ". Reservar pelo WhatsApp") +
+          '"><span class="sc-name">' + label + '</span><span class="sc-st">' + acao + "</span></a></td>";
+      });
+      html += "</tr>";
+    });
+    box.insertAdjacentHTML("beforeend", html + "</tbody>");
+  })();
+
+  /* ───────── Formulário de inscrição (antes do WhatsApp) ───────── */
+  (function inscricao() {
+    const dlg = $("#insc");
+    if (!dlg || typeof dlg.showModal !== "function") return; // sem suporte: os botões seguem direto para o WhatsApp
+    const form = $("#insc-form"), send = $("#insc-send"), ctxEl = $("#insc-ctx"), errEl = $("#insc-err"), minor = $("#insc-minor");
+    const nomeIn = $("#insc-nome"), idadeIn = $("#insc-idade"), slotsBox = $("#insc-slots"), slotsFld = $("#fld-slots");
+    const DIA_CURTO = { terca: "Ter", quinta: "Qui", sexta: "Sex" };
+    slotsBox.innerHTML = DIAS_Q.map(([k, , nome]) => HORAS.map(([h]) => {
+      const off = livresEm(k, h) === 0;
+      return '<label class="chip-opt' + (off ? " is-full" : "") + '"><input type="checkbox" name="slot" value="' + nome + " às " + h + '" data-k="' + k + "-" + h + '"' + (off ? " disabled data-full" : "") + "><span>" + DIA_CURTO[k] + " " + h + (off ? "<small>esgotado</small>" : "") + "</span></label>";
+    }).join("")).join("");
+    const slotIns = $$("input[name=slot]", slotsBox);
+    let ctx = { tipo: "inscricao" }, tried = false;
+    const INTRO = {
+      inscricao: () => "quero me inscrever nas aulas de xadrez que começam em fevereiro de 2027.",
+      horario: () => "quero me inscrever nas aulas de xadrez que começam em fevereiro de 2027.",
+      plano: (c) => "quero garantir minha vaga no plano " + c.plano + " (" + c.periodo + "), nas aulas que começam em fevereiro de 2027.",
+      experimental: () => "quero agendar uma aula experimental (sábado, às 15h30).",
+      espera: () => "quero entrar na lista de espera do plano Particular.",
+      esperaHorario: (c) => "quero entrar na lista de espera do horário de " + c.slotNome + ".",
+    };
+    const CTX_LABEL = {
+      plano: (c) => "Plano " + c.plano + " · " + c.periodo,
+      horario: (c) => "Horário: " + c.slotNome,
+      experimental: () => "Aula experimental · sábado, às 15h30",
+      espera: () => "Lista de espera · plano Particular",
+      esperaHorario: (c) => "Lista de espera · " + c.slotNome,
+    };
+    const slotNome = (key) => { const [d, h] = key.split("-"); const r = DIAS_Q.find((x) => x[0] === d); return (r ? r[2] : d) + ", às " + h; };
+    const needSlots = () => ctx.tipo !== "experimental";
+    function data() {
+      const f = new FormData(form);
+      return { nome: String(f.get("nome") || "").trim().replace(/\s+/g, " "), idade: String(f.get("idade") || "").trim(), tempo: f.get("tempo"), camp: f.get("camp"), slots: f.getAll("slot") };
+    }
+    function problems(d) {
+      const p = [];
+      if (d.nome.length < 2) p.push(["fld-nome", "o nome do aluno"]);
+      const n = Number(d.idade);
+      if (!d.idade || !Number.isInteger(n) || n < 4 || n > 99) p.push(["fld-idade", "a idade (de 4 a 99 anos)"]);
+      if (!d.tempo) p.push(["fld-tempo", "há quanto tempo joga"]);
+      if (!d.camp) p.push(["fld-camp", "se já participou de campeonatos"]);
+      if (needSlots() && !d.slots.length) p.push(["fld-slots", "pelo menos um horário"]);
+      return p;
+    }
+    function message(d) {
+      let m = "Olá! Vim pelo site e " + INTRO[ctx.tipo](ctx) + "\n\n";
+      m += "Nome do aluno: " + d.nome + "\nIdade: " + d.idade + " anos\nTempo de xadrez: " + (d.tempo || "") + "\nJá participou de campeonatos: " + (d.camp || "");
+      if (needSlots() && d.slots.length) m += "\nHorários de preferência: " + d.slots.join(" e ");
+      return m;
+    }
+    function refresh() {
+      const d = data(), p = problems(d);
+      send.href = linkWA(message(d));
+      const n = Number(d.idade);
+      minor.hidden = !(d.idade && n >= 4 && n < 18);
+      const full = d.slots.length >= 2;
+      slotIns.forEach((i) => { if (!i.dataset.full) i.disabled = full && !i.checked; });
+      $$(".fld", form).forEach((f) => { const bad = tried && p.some((x) => x[0] === f.id); f.classList.toggle("invalid", bad); const inp = $("input", f); if (inp) inp.setAttribute("aria-invalid", bad ? "true" : "false"); });
+      if (tried) {
+        errEl.hidden = !p.length;
+        errEl.textContent = p.length ? "Falta preencher " + p.map((x) => x[1]).join(", ").replace(/, ([^,]*)$/, " e $1") + "." : "";
+      }
+      return p;
+    }
+    function open(spec) {
+      const [tipo, a, b] = String(spec || "inscricao").split(":");
+      ctx = { tipo: INTRO[tipo] ? tipo : "inscricao" };
+      if (tipo === "plano") { ctx.plano = a; ctx.periodo = b; }
+      if (tipo === "horario" || tipo === "esperaHorario") { ctx.slot = a; ctx.slotNome = slotNome(a); }
+      if (tipo === "horario") slotIns.forEach((i) => { if (i.dataset.k === a && !i.dataset.full && !i.checked && slotIns.filter((x) => x.checked).length < 2) i.checked = true; });
+      ctxEl.hidden = !CTX_LABEL[ctx.tipo];
+      ctxEl.textContent = CTX_LABEL[ctx.tipo] ? CTX_LABEL[ctx.tipo](ctx) : "";
+      slotsFld.hidden = !needSlots();
+      tried = false; errEl.hidden = true;
+      refresh();
+      document.body.classList.add("dlg-open");
+      dlg.showModal();
+      if (!isMobile()) setTimeout(() => (nomeIn.value ? send : nomeIn).focus(), 30);
+    }
+    const close = () => dlg.close();
+    dlg.addEventListener("close", () => document.body.classList.remove("dlg-open"));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    $("#insc-x").addEventListener("click", close);
+    $$("a.link", dlg).forEach((a) => a.addEventListener("click", close));
+    form.addEventListener("input", refresh);
+    form.addEventListener("change", refresh);
+    form.addEventListener("submit", (e) => { e.preventDefault(); send.click(); });
+    send.addEventListener("click", (e) => {
+      tried = true;
+      const p = refresh();
+      if (p.length) {
+        e.preventDefault();
+        const first = $("#" + p[0][0]);
+        first.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+        const inp = $("input:not(:disabled)", first); if (inp) inp.focus({ preventScroll: true });
+        return;
+      }
+      if (window.va) window.va("event", { name: "Formulário de inscrição", data: { interesse: ctx.tipo } });
+      setTimeout(close, 300);
+    });
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-form]");
+      if (!a || dlg.contains(a) || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      open(a.dataset.form);
+    });
   })();
 
   /* ───────── Calendário letivo ───────── */
@@ -1002,7 +1167,7 @@
     if (h <= fim) msg = { k: "cco-inscricoes", t: "Caxambu Chess Open, sábado, 5/12, em Caxambu. Inscrições até " + dm(fim) + ".", s: "Chess Open 5/12: inscrições até " + dm(fim) + ".", c: "Inscreva-se", go: "campeonatos:edicao" };
     else if (h < inaug.data) msg = { k: "cco-semana", t: "Inscrições encerradas. Nos vemos no sábado, 5/12, no Ginásio Poliesportivo Jorge Curi.", s: "Chess Open: nos vemos no sábado, 5/12.", c: "Ver programação", go: "campeonatos:edicao" };
     else if (h === inaug.data) msg = { k: "cco-hoje", t: "É hoje! Caxambu Chess Open, credenciamento às 8h no Ginásio Poliesportivo Jorge Curi.", s: "É hoje! Chess Open, credenciamento às 8h.", c: "Ver programação", go: "campeonatos:edicao" };
-    else if (h < "2027-02-01") msg = { k: "aulas-fev", t: "Inscrições abertas para as turmas de fevereiro de 2027.", s: "Inscrições abertas para fevereiro.", c: "Quero me inscrever", go: "aulas:planos" };
+    else if (h < "2027-02-01") msg = { k: "aulas-fev", t: "Inscrições abertas para as aulas de fevereiro de 2027.", s: "Inscrições abertas para fevereiro.", c: "Ver horários e vagas", go: "aulas:horarios" };
     if (!msg) return;
     try { if (localStorage.getItem("ir-bar") === msg.k) return; } catch (e) {}
     text.innerHTML = '<span class="tb-l"></span><span class="tb-s"></span>';
@@ -1020,7 +1185,7 @@
   /* ───────── Analytics (Vercel): cliques no WhatsApp ───────── */
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="https://wa.me/"]');
-    if (a && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || "plano") + "@" + current } });
+    if (a && !a.dataset.form && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || a.dataset.origem || "plano") + "@" + current } });
   });
 
   /* ───────── Início ───────── */
