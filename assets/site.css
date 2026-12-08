@@ -1359,15 +1359,9 @@ body.dlg-open { overflow: hidden; }
 body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 116px + var(--bar-h, 40px)); }
 .hero-globe { display: none; }
 @media (min-width: 1000px) {
-  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: stretch; column-gap: 1vw;
-    padding-left: max(32px, calc((100vw - 1240px) / 2)); padding-right: max(16px, calc((100vw - 1240px) / 2 - 40px)); padding-bottom: 32px; text-align: left; }
-  .hero > .container { max-width: none; margin: 0; padding: 0 0 28px; align-self: center; }
-  .hero h1 { font-size: clamp(2.4rem, 4.2vw, 4.2rem); }
-  .hero .btn-row { flex-wrap: nowrap; }
-  .hero .btn-row, .hero-pillars { justify-content: flex-start; }
-  .hero::after { background: radial-gradient(55% 60% at 30% 50%, rgba(var(--bg-rgb),.82), rgba(var(--bg-rgb),.25) 70%, transparent); }
-  .hero-globe { display: block; position: relative; z-index: 1; width: 100%; height: 100%; min-height: 440px; background: #000;
-    -webkit-mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); }
+  .hero-globe { display: block; position: absolute; z-index: 1; right: max(100px, 6.5vw); bottom: 16px; width: clamp(180px, 14.5vw, 250px); aspect-ratio: 4 / 5; background: transparent; mix-blend-mode: screen;
+    -webkit-mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); }
+  :root[data-theme="light"] .hero-globe { mix-blend-mode: multiply; }
 }
 .hero-globe:focus-visible { -webkit-mask-image: none; mask-image: none; }
 .hero-globe > canvas { opacity: 0; transition: opacity .9s ease; }
