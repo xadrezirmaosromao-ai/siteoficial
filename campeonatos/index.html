@@ -80,8 +80,71 @@
     <p class="cd-ed" id="cd-ed"></p>
   </section>
 
+  <section class="section" style="padding-top:56px">
+    <div class="container center">
+      <h2>Todas as edições</h2>
+      <p class="lead">Escolha uma edição para ver as informações dela logo abaixo.</p>
+    </div>
+    <div class="fan-wrap">
+      <div class="fan" id="fan" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Edições do Caxambu Chess Open" aria-controls="ed-panel"></div>
+    </div>
+    <div class="fan-nav">
+      <button class="circle-btn" id="fan-prev" aria-label="Edição anterior"><i data-lucide="chevron-left"></i></button>
+      <div class="dots" id="fan-dots"></div>
+      <button class="circle-btn" id="fan-next" aria-label="Próxima edição"><i data-lucide="chevron-right"></i></button>
+    </div>
+  </section>
 
-  <section class="section" id="sobre-o-open" style="padding-top:56px">
+  <section class="section" id="edicao" style="padding-top:8px">
+    <div class="container">
+      <div class="ed-pointer" aria-hidden="true"></div>
+      <article class="ed-panel" id="ed-panel" aria-live="polite"></article>
+      <p class="disclaimer" style="text-align:left;margin-top:14px">*Datas sujeitas a alterações. Qualquer mudança será informada nos canais oficiais da academia.</p>
+    </div>
+  </section>
+
+  <section class="section" id="plano-anual">
+    <div class="container center">
+      <span class="tag-pill">Circuito 2027</span>
+      <h2 style="margin-top:14px">Um ano inteiro de desafios e evolução</h2>
+      <p class="lead">Garanta sua vaga nas quatro edições de 2027 com o plano anual e pague 10% a menos do que no 1º lote.</p>
+      <p class="pa-date" id="pa-date"><i data-lucide="calendar-check" class="ico-sm"></i><span>Inscrições a partir de 1º de janeiro de 2027</span></p>
+    </div>
+    <div class="price-zone container">
+      <div class="grid-bg" aria-hidden="true"></div>
+      <div class="frame">
+        <span class="plus tl"></span><span class="plus tr"></span><span class="plus bl"></span><span class="plus br"></span>
+        <article class="pcard">
+          <div class="pcard-top"><h3>Uma edição por vez</h3><span class="tag">Avulso</span></div>
+          <p class="desc">Inscrição em cada edição separadamente, no valor do lote vigente.</p>
+          <div class="pre">a partir de</div>
+          <div class="big-price"><span class="cur">R$</span><span class="val">40,00</span><span class="per">/edição</span></div>
+          <p class="note">R$ 160,00 pelas 4 edições, se todas forem pagas no 1º lote</p>
+        </article>
+        <article class="pcard feat">
+          <div class="pcard-top"><h3>Plano anual</h3><span><span class="strike">R$ 160,00</span><span class="tag inv">10% off</span></span></div>
+          <p class="desc">As quatro edições de 2027 em um único pagamento.</p>
+          <div class="big-price"><span class="cur">R$</span><span class="val">36,00</span><span class="per">/edição</span></div>
+          <p class="note">Total de R$ 144,00 pelas 4 edições</p>
+          <ul class="checks small-checks">
+            <li><i data-lucide="check"></i>Economia de R$ 16,00 em relação ao 1º lote</li>
+            <li><i data-lucide="check"></i>Até R$ 96,00 a menos do que pagar tudo no 3º lote</li>
+          </ul>
+          <div class="spacer"></div>
+          <a class="btn btn-primary btn-block" data-wa="planoAnual" target="_blank" rel="noopener noreferrer"><span data-icon="wa"></span>Quero fazer parte do circuito 2027</a>
+        </article>
+      </div>
+      <div class="refund">
+        <div class="refund-ico"><i data-lucide="rotate-ccw"></i></div>
+        <div>
+          <h3>Não conseguiu participar?</h3>
+          <p>Devolvemos o valor pago, descontadas as taxas, se houver.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sobre-o-open" style="padding-top:24px">
     <div class="container">
       <h2>Mais que um torneio</h2>
       <p class="lead">O Caxambu Chess Open nasce para fortalecer o xadrez competitivo na região: um encontro para quem gosta de desafios e quer fazer parte de uma comunidade em crescimento.</p>
@@ -94,7 +157,6 @@
       <p class="disclaimer">Formato da edição inaugural. As informações das edições de 2027 serão divulgadas em breve.</p>
     </div>
   </section>
-
 
   <section class="section" id="galeria" style="padding-top:24px">
     <div class="container">
@@ -173,70 +235,6 @@
           <div class="cf-dots"></div>
         </div>
         <p class="sr-only" id="cf-status" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top:24px">
-    <div class="container center">
-      <h2>Todas as edições</h2>
-      <p class="lead">Escolha uma edição para ver as informações dela logo abaixo.</p>
-    </div>
-    <div class="fan-wrap">
-      <div class="fan" id="fan" tabindex="0" role="region" aria-roledescription="carrossel" aria-label="Edições do Caxambu Chess Open" aria-controls="ed-panel"></div>
-    </div>
-    <div class="fan-nav">
-      <button class="circle-btn" id="fan-prev" aria-label="Edição anterior"><i data-lucide="chevron-left"></i></button>
-      <div class="dots" id="fan-dots"></div>
-      <button class="circle-btn" id="fan-next" aria-label="Próxima edição"><i data-lucide="chevron-right"></i></button>
-    </div>
-  </section>
-
-  <section class="section" id="edicao" style="padding-top:8px">
-    <div class="container">
-      <div class="ed-pointer" aria-hidden="true"></div>
-      <article class="ed-panel" id="ed-panel" aria-live="polite"></article>
-      <p class="disclaimer" style="text-align:left;margin-top:14px">*Datas sujeitas a alterações. Qualquer mudança será informada nos canais oficiais da academia.</p>
-    </div>
-  </section>
-
-  <section class="section" id="plano-anual">
-    <div class="container center">
-      <span class="tag-pill">Circuito 2027</span>
-      <h2 style="margin-top:14px">Um ano inteiro de desafios e evolução</h2>
-      <p class="lead">Garanta sua vaga nas quatro edições de 2027 com o plano anual e pague 10% a menos do que no 1º lote.</p>
-      <p class="pa-date" id="pa-date"><i data-lucide="calendar-check" class="ico-sm"></i><span>Inscrições a partir de 1º de janeiro de 2027</span></p>
-    </div>
-    <div class="price-zone container">
-      <div class="grid-bg" aria-hidden="true"></div>
-      <div class="frame">
-        <span class="plus tl"></span><span class="plus tr"></span><span class="plus bl"></span><span class="plus br"></span>
-        <article class="pcard">
-          <div class="pcard-top"><h3>Uma edição por vez</h3><span class="tag">Avulso</span></div>
-          <p class="desc">Inscrição em cada edição separadamente, no valor do lote vigente.</p>
-          <div class="pre">a partir de</div>
-          <div class="big-price"><span class="cur">R$</span><span class="val">40,00</span><span class="per">/edição</span></div>
-          <p class="note">R$ 160,00 pelas 4 edições, se todas forem pagas no 1º lote</p>
-        </article>
-        <article class="pcard feat">
-          <div class="pcard-top"><h3>Plano anual</h3><span><span class="strike">R$ 160,00</span><span class="tag inv">10% off</span></span></div>
-          <p class="desc">As quatro edições de 2027 em um único pagamento.</p>
-          <div class="big-price"><span class="cur">R$</span><span class="val">36,00</span><span class="per">/edição</span></div>
-          <p class="note">Total de R$ 144,00 pelas 4 edições</p>
-          <ul class="checks small-checks">
-            <li><i data-lucide="check"></i>Economia de R$ 16,00 em relação ao 1º lote</li>
-            <li><i data-lucide="check"></i>Até R$ 96,00 a menos do que pagar tudo no 3º lote</li>
-          </ul>
-          <div class="spacer"></div>
-          <a class="btn btn-primary btn-block" data-wa="planoAnual" target="_blank" rel="noopener noreferrer"><span data-icon="wa"></span>Quero fazer parte do circuito 2027</a>
-        </article>
-      </div>
-      <div class="refund">
-        <div class="refund-ico"><i data-lucide="rotate-ccw"></i></div>
-        <div>
-          <h3>Não conseguiu participar?</h3>
-          <p>Devolvemos o valor pago, descontadas as taxas, se houver.</p>
-        </div>
       </div>
     </div>
   </section>

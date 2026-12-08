@@ -1408,9 +1408,85 @@ var PARTICULAR_ESGOTADO = true;
     // os que já estão dentro de um formulário e os contatos das páginas de privacidade e termos (pedidos sobre dados pessoais)
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="https://wa.me/"]');
-      if (!a || a.closest("dialog, .snd, .snd-toast") || a.closest(".legal") || ("insc" in a.dataset && $("#insc"))) return;
+      if (!a || a.closest("dialog, .snd, .snd-toast") || a.closest(".legal") || ("insc" in a.dataset && $("#insc")) || (a.dataset.wa === "patrocinio" && $("#spon"))) return;
       e.preventDefault();
       open(a);
+    });
+  })();
+
+  /* ───────── Formulário de patrocínio (botão "Quero patrocinar") ───────── */
+  (function patrocinio() {
+    const probe = document.createElement("dialog");
+    if (typeof probe.showModal !== "function") return; // sem suporte: o botão segue direto para o WhatsApp
+    const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    const COTAS = [["Bronze", 200], ["Prata", 500], ["Ouro", 1000], ["Master", 2000], ["Saber mais", 0]];
+    const chip = (c) => '<label class="chip-opt"><input type="radio" name="cota" value="' + c[0] + '"><span>' + c[0] + (c[1] ? "<small>" + money(c[1]) + "</small>" : "") + "</span></label>";
+    document.body.insertAdjacentHTML("beforeend",
+      '<dialog class="insc" id="spon" aria-labelledby="spon-title"><form id="spon-form" novalidate>' +
+      '<header class="insc-head"><div><p class="kicker">Patrocínio</p><h2 id="spon-title">Patrocine o circuito 2027</h2>' +
+      '<p class="insc-sub">Preencha os dados abaixo. As respostas vão prontas na mensagem do WhatsApp, e a gente retorna com os detalhes da cota.</p></div>' +
+      '<button type="button" class="insc-x" id="spon-x" aria-label="Fechar formulário">' + X + "</button></header>" +
+      '<div class="insc-body">' +
+      '<div class="fld" id="sf-nome"><label for="spon-nome">Nome do responsável</label><input id="spon-nome" name="nome" type="text" autocomplete="name" maxlength="100"></div>' +
+      '<div class="fld" id="sf-empresa"><label for="spon-empresa">Empresa / Cidade</label><input id="spon-empresa" name="empresa" type="text" autocomplete="organization" maxlength="120"></div>' +
+      '<fieldset class="fld" id="sf-cota"><legend>Qual cota gostaria?</legend><div class="chips">' + COTAS.map(chip).join("") + "</div></fieldset>" +
+      "</div>" +
+      '<footer class="insc-foot"><p class="insc-err" id="spon-err" role="alert" hidden></p>' +
+      '<a class="btn btn-primary btn-block" id="spon-send" target="_blank" rel="noopener noreferrer" href="' + linkWA(MSG.patrocinio) + '">' + ICON.wa + "Enviar pelo WhatsApp</a>" +
+      '<p class="insc-priv">Seus dados não ficam salvos no site: eles vão apenas na mensagem do WhatsApp. <a class="link" href="' + linkTo("privacidade") + '">Política de privacidade</a></p>' +
+      "</footer></form></dialog>");
+    const dlg = $("#spon"), form = $("#spon-form"), send = $("#spon-send"), errEl = $("#spon-err"), nomeIn = $("#spon-nome");
+    let tried = false;
+    const data = () => { const f = new FormData(form); return { nome: String(f.get("nome") || "").trim().replace(/\s+/g, " "), empresa: String(f.get("empresa") || "").trim().replace(/\s+/g, " "), cota: f.get("cota") }; };
+    function problems(d) {
+      const p = [];
+      if (d.nome.length < 2) p.push(["sf-nome", "o nome do responsável"]);
+      if (d.empresa.length < 2) p.push(["sf-empresa", "a empresa / cidade"]);
+      if (!d.cota) p.push(["sf-cota", "a cota"]);
+      return p;
+    }
+    const cotaTxt = (n) => { const c = COTAS.find((x) => x[0] === n); return !c ? "" : c[1] ? c[0] + " (" + money(c[1]) + ")" : "Quero saber mais sobre as cotas"; };
+    const message = (d) => "Olá! Vim pelo site e tenho interesse em patrocinar o Caxambu Chess Open 2027.\n\nNome do responsável: " + d.nome + "\nEmpresa / Cidade: " + d.empresa + "\nCota: " + cotaTxt(d.cota);
+    function refresh() {
+      const d = data(), p = problems(d);
+      send.href = linkWA(message(d));
+      $$(".fld", form).forEach((f) => { const bad = tried && p.some((x) => x[0] === f.id); f.classList.toggle("invalid", bad); const inp = $("input", f); if (inp) inp.setAttribute("aria-invalid", bad ? "true" : "false"); });
+      if (tried) { errEl.hidden = !p.length; errEl.textContent = p.length ? "Falta preencher " + p.map((x) => x[1]).join(", ").replace(/, ([^,]*)$/, " e $1") + "." : ""; }
+      return p;
+    }
+    function open() {
+      tried = false; errEl.hidden = true;
+      refresh();
+      document.body.classList.add("dlg-open");
+      dlg.showModal();
+      if (!isMobile()) setTimeout(() => (nomeIn.value ? send : nomeIn).focus(), 30);
+    }
+    const close = () => dlg.close();
+    dlg.addEventListener("close", () => document.body.classList.remove("dlg-open"));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    $("#spon-x").addEventListener("click", close);
+    $("a.link", dlg).addEventListener("click", close);
+    form.addEventListener("input", refresh);
+    form.addEventListener("change", refresh);
+    form.addEventListener("submit", (e) => { e.preventDefault(); send.click(); });
+    send.addEventListener("click", (e) => {
+      tried = true;
+      const p = refresh();
+      e.preventDefault();
+      if (p.length) {
+        const first = $("#" + p[0][0]);
+        first.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+        const inp = $("input", first); if (inp) inp.focus({ preventScroll: true });
+        return;
+      }
+      if (window.va) window.va("event", { name: "Formulário de patrocínio", data: { cota: data().cota } });
+      enviarComCarroca(send, send.href, close);
+    });
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[data-wa="patrocinio"]');
+      if (!a || a.closest("dialog")) return;
+      e.preventDefault();
+      open();
     });
   })();
 
