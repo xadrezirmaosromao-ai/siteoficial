@@ -527,7 +527,29 @@ void main(){
   oCol = vec4(uSnowS*a, a);
 }`;
     /* ---------------------------------------------------------------- GL helpers */
+    const PRE = [];
+    function precompile(gl, vs, fs) {
+        const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+        const p = gl.createProgram();
+        const a = mk(gl.VERTEX_SHADER, vs), b = mk(gl.FRAGMENT_SHADER, fs);
+        gl.attachShader(p, a); gl.attachShader(p, b);
+        gl.linkProgram(p);
+        PRE.push({ gl, vs, fs, p, a, b });
+        return p;
+    }
     function compile(gl, vs, fs) {
+        const pre = PRE.find((x) => x.gl === gl && x.vs === vs && x.fs === fs);
+        if (pre) {
+            PRE.splice(PRE.indexOf(pre), 1);
+            const p = pre.p;
+            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+                throw new Error(String(gl.getShaderInfoLog(pre.a) || "") + String(gl.getShaderInfoLog(pre.b) || "") + String(gl.getProgramInfoLog(p)));
+            }
+            const u = {};
+            const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+            for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace(/\[0\]$/, "")] = gl.getUniformLocation(p, info.name); }
+            return { p, u };
+        }
         const mk = (type, src) => {
             const s = gl.createShader(type);
             gl.shaderSource(s, src);
@@ -615,7 +637,8 @@ void main(){
         live.current.font = P.font;
         live.current.dirty = true;
         live.current.labelDirty = true;
-        const destroy = (function () {
+        let destroy = null;
+        const start = () => { destroy = (function () {
             var _a;
             const L = live.current;
             const reduce = typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -903,7 +926,8 @@ void main(){
             const layout = () => {
                 const r = root.getBoundingClientRect();
                 const cw = Math.max(1, r.width), ch = Math.max(1, r.height);
-                dpr = Math.min(2, window.devicePixelRatio || 1);
+                dpr = Math.min(1.5, window.devicePixelRatio || 1);
+                if (cw * ch * dpr * dpr > 520000) dpr = Math.sqrt(520000 / (cw * ch));
                 W = Math.round(cw * dpr);
                 H = Math.round(ch * dpr);
                 const cv = ok ? canvas : fallback || canvas;
@@ -1410,12 +1434,26 @@ void main(){
                 }
             };
             // eslint-disable-next-line react-hooks/exhaustive-deps
-        })();
+        })(); root.classList.add("sg-ready"); };
+        {
+            const gl0 = canvas.getContext("webgl2", { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
+            const par = gl0 && gl0.getExtension("KHR_parallel_shader_compile");
+            if (!gl0 || !par) start();
+            else {
+                const progs = [precompile(gl0, VERT_FULL, FRAG_SCENE), precompile(gl0, VERT_FULL, FRAG_COMP), precompile(gl0, VERT_FLAKE, FRAG_FLAKE)];
+                const t0 = performance.now();
+                const poll = () => {
+                    if (progs.every((p) => gl0.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) || performance.now() - t0 > 20000) start();
+                    else setTimeout(poll, 50);
+                };
+                setTimeout(poll, 50);
+            }
+        }
         return {
             shake: (s) => { var _a, _b; return (_b = (_a = live.current).shake) === null || _b === void 0 ? void 0 : _b.call(_a, s !== null && s !== void 0 ? s : P.strength, true); },
             setColors: (c) => { var _a, _b; for (const k in c)
                 live.current.colors[k] = c[k]; live.current.dirty = true; (_b = (_a = live.current).wake) === null || _b === void 0 ? void 0 : _b.call(_a); },
-            parseColor, destroy,
+            parseColor, destroy: () => destroy && destroy(),
         };
     }
     function smooth(a, b, x) {
@@ -1450,5 +1488,6 @@ void main(){
     };
     new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  var idle = function () { (window.requestIdleCallback || function (f) { return setTimeout(f, 300); })(init, { timeout: 1500 }); };
+  if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
 })();

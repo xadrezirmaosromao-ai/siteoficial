@@ -1370,9 +1370,10 @@ body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 116px + v
     -webkit-mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); }
 }
 .hero-globe:focus-visible { -webkit-mask-image: none; mask-image: none; }
-.js .hero .hero-globe { opacity: 0; animation: fadeIn .8s ease forwards; animation-delay: 1.3s; }
+.hero-globe > canvas { opacity: 0; transition: opacity .9s ease; }
+.hero-globe.sg-ready > canvas { opacity: 1; }
 @media (max-width: 767px) {
   .hero { padding: calc(env(safe-area-inset-top, 0px) + 84px) 0 48px; }
   body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 84px + var(--bar-h, 40px)); }
 }
-@media (prefers-reduced-motion: reduce) { .js .hero .hero-globe { opacity: 1; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-globe > canvas { transition: none; } }
