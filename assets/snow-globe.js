@@ -926,8 +926,8 @@ void main(){
             const layout = () => {
                 const r = root.getBoundingClientRect();
                 const cw = Math.max(1, r.width), ch = Math.max(1, r.height);
-                dpr = Math.min(1.5, window.devicePixelRatio || 1);
-                if (cw * ch * dpr * dpr > 520000) dpr = Math.sqrt(520000 / (cw * ch));
+                dpr = Math.min(1.25, window.devicePixelRatio || 1);
+                if (cw * ch * dpr * dpr > 300000) dpr = Math.sqrt(300000 / (cw * ch));
                 W = Math.round(cw * dpr);
                 H = Math.round(ch * dpr);
                 const cv = ok ? canvas : fallback || canvas;
@@ -1275,7 +1275,7 @@ void main(){
                 ctx2.setTransform(1, 0, 0, 1, 0, 0);
             };
             /* ------------ loop */
-            let raf = 0, last = -1, visible = true, onscreen = true;
+            let raf = 0, last = -1, lastDraw = -1, visible = true, onscreen = true;
             const frame = (now) => {
                 raf = 0;
                 const ts = now / 1000;
@@ -1290,10 +1290,13 @@ void main(){
                     step(h);
                     S.acc -= h;
                 }
-                if (ok)
-                    render();
-                else
-                    render2d();
+                if (ts - lastDraw >= 1 / 31 || L.dirty) {
+                    lastDraw = ts;
+                    if (ok)
+                        render();
+                    else
+                        render2d();
+                }
                 schedule();
             };
             const schedule = () => {
@@ -1475,8 +1478,9 @@ void main(){
     var p = light() ? PAL.light : PAL.dark;
     var g = window.SnowGlobe.mount(el, {
       label: "FELIZ NATAL",
-      demo: true,
-      flakes: 420,
+      demo: false,
+      flakes: 240,
+      drift: 24,
       background: p.wall,
       floor: p.floor,
       ariaLabel: "Globo de neve. Arraste para girar, toque ou aperte Espaço para sacudir a neve."
@@ -1488,6 +1492,6 @@ void main(){
     };
     new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
-  var idle = function () { (window.requestIdleCallback || function (f) { return setTimeout(f, 300); })(init, { timeout: 1500 }); };
+  var idle = function () { setTimeout(function () { (window.requestIdleCallback || function (f) { return setTimeout(f, 300); })(init, { timeout: 2000 }); }, 1200); };
   if (document.readyState === "complete") idle(); else window.addEventListener("load", idle);
 })();
