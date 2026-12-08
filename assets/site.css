@@ -1339,6 +1339,17 @@ body.dlg-open { overflow: hidden; }
 .snd-guard { fill: #009bff; stroke: #0b1530; stroke-width: 1.2; }
 .snd-flag { fill: #009bff; stroke: #0b1530; stroke-width: 1.2; transform-box: fill-box; transform-origin: 0 50%; animation: sndFlag .45s ease-in-out infinite alternate; }
 @keyframes sndFlag { to { transform: skewY(-12deg) scaleX(.82); } }
-.snd-msg { position: absolute; left: 16px; right: 16px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #fff; font-weight: 700; font-size: clamp(1rem, 2.4vw, 1.25rem); opacity: 0; }
-.snd-msg svg { width: 22px; height: 22px; color: var(--electric); }
+.snd-card { position: absolute; left: 50%; top: 50%; width: min(360px, calc(100% - 40px)); padding: 26px 22px 22px; border-radius: 22px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); text-align: center; opacity: 0; transform: translate(-50%, -50%) scale(.9); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .7); }
+.snd-ico { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--wa); color: #fff; box-shadow: 0 0 0 8px rgba(37, 211, 102, .14); }
+.snd-ico svg { width: 28px; height: 28px; }
+.snd-tit { margin: 0 0 6px; font-weight: 800; font-size: 1.3rem; letter-spacing: -.01em; }
+.snd-sub { margin: 0; color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.snd-bar { height: 4px; margin: 18px auto 0; width: 72%; border-radius: 4px; background: var(--line); overflow: hidden; }
+.snd-bar i { display: block; height: 100%; background: var(--wa); transform: scaleX(0); transform-origin: 0 50%; }
+.snd-acts { display: none; flex-direction: column; align-items: center; gap: 6px; margin-top: 18px; }
+.snd-acts .btn { width: 100%; justify-content: center; }
+.snd-x { background: none; border: 0; padding: 8px 12px; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.snd.is-blocked { pointer-events: auto; }
+.snd.is-blocked .snd-bar { display: none; }
+.snd.is-blocked .snd-acts { display: flex; }
 .snd-toast { position: fixed; z-index: 9998; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; width: max-content; max-width: calc(100% - 32px); padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6); }

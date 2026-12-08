@@ -873,12 +873,12 @@ var PARTICULAR_ESGOTADO = true;
   /* ───────── Animação de envio: o botão vira peão e a carroça leva ao WhatsApp ─────────
      Uma linha de tempo, um rAF. Tudo é medido em "unidades da carroça" (viewBox 262 × 124)
      e convertido para pixels pela escala S, que acompanha a largura da tela.
-     0–440 ms     o botão encolhe e vira um peão azul
-     380–1250     a carroça entra pela esquerda e para com a vaga vazia ao lado do peão
-     1250–1700    o peão pega impulso e pula para dentro
-     1700–2050    o rei aponta a espada para frente
-     2050–2800    a carroça parte para a direita; o WhatsApp abre em 2650
-     2600–2900    o véu some                                                              */
+     0–0,6 s     o botão encolhe e vira um peão azul
+     0,55–1,85   a carroça entra pela esquerda e para logo atrás do peão
+     1,9–2,5     o peão agacha e pula para dentro
+     2,5–2,9     o rei aponta a espada para frente
+     3,0–4,0     a carroça parte e sai inteira pela direita
+     4,0–4,45    cartão "Mensagem pronta!" com barra; o WhatsApp abre em 4,45 s     */
   const PECA_BASE = '<rect class="snd-piece" x="-13" y="-6" width="26" height="6" rx="2"/>';
   const PECA = {
     pawn: PECA_BASE + '<path class="snd-piece" d="M-9 -6C-8 -14-4 -20-4 -24H4C4 -20 8 -14 9 -6Z"/><rect class="snd-piece" x="-7" y="-27" width="14" height="4" rx="2"/><circle class="snd-piece" cx="0" cy="-34" r="8"/>',
@@ -903,18 +903,30 @@ var PARTICULAR_ESGOTADO = true;
   const fase = (a, b, t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   const eOut = (k) => 1 - Math.pow(1 - k, 3), eIn = (k) => k * k * k, eInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const eBack = (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
-  function abrirWhatsApp(url) {
+  // tenta abrir a conversa numa aba nova; devolve false se o navegador bloquear
+  function tentarAbrir(url) {
     let w = null;
     try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (e) { w = null; }
-    if (w) return;
+    return !!w;
+  }
+  // usado sem animação (movimento reduzido): abre na hora do clique
+  function abrirWhatsApp(url) {
+    if (tentarAbrir(url)) return;
     if (MODE === "pages") { location.href = url; return; }
-    // na prévia (página única) o navegador pode bloquear a janela: oferece o link
     const old = $(".snd-toast"); if (old) old.remove();
     document.body.insertAdjacentHTML("beforeend", '<div class="snd-toast" role="status"><span>Sua mensagem está pronta.</span><a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' + url + '">' + ICON.wa + "Abrir o WhatsApp</a></div>");
     const tst = $(".snd-toast");
     $("a", tst).addEventListener("click", () => setTimeout(() => tst.remove(), 200));
     setTimeout(() => { if (tst.isConnected) tst.remove(); }, 12000);
   }
+  /* Linha do tempo (ms desde o clique). O WhatsApp abre em T.abre: os navegadores só
+     permitem abrir uma aba nova até ~5 s depois do clique, então tudo cabe antes disso. */
+  const T = {
+    morph: [0, 600], texto: [0, 200], some: [450, 620],
+    peao: [420, 760], entra: [550, 1850], agacha: [1900, 1990], pulo: [1990, 2500],
+    espada: [2500, 2920], sai: [3000, 4000], chao: [3900, 4150],
+    cartao: [3980, 4280], barra: [4120, 4450], abre: 4450, fim: [4950, 5300],
+  };
   let enviando = false;
   function enviarComCarroca(btn, url, fecharForm) {
     if (enviando) return;
@@ -922,6 +934,7 @@ var PARTICULAR_ESGOTADO = true;
     enviando = true;
     const r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
     const cs = getComputedStyle(btn);
+    const t0 = performance.now();
     fecharForm();
     const S = Math.min(1.6, Math.max(0.72, vw / 520));
     const groundY = Math.min(vh - 14, Math.max(124 * S + 90, r.top + r.height / 2 + 21 * S));
@@ -938,47 +951,85 @@ var PARTICULAR_ESGOTADO = true;
       '<div class="snd-btn"><span class="snd-btn-in">' + btn.innerHTML + "</span></div>" +
       '<svg class="snd-pawn" viewBox="-16 -46 32 48" width="' + 32 * S + '" height="' + 48 * S + '">' + PAWN_SVG + "</svg>" +
       '<svg class="snd-cart" viewBox="0 0 262 124" width="' + 262 * S + '" height="' + 124 * S + '">' + CARROCA_SVG + "</svg>" +
-      '<p class="snd-msg">' + ICON.wa + "Mensagem pronta! Abrindo o WhatsApp…</p>";
+      '<div class="snd-card" role="dialog" aria-labelledby="snd-tit" aria-describedby="snd-sub">' +
+      '<span class="snd-ico">' + ICON.wa + "</span>" +
+      '<p class="snd-tit" id="snd-tit">Mensagem pronta!</p>' +
+      '<p class="snd-sub" id="snd-sub">Abrindo o WhatsApp. Lá, é só tocar em enviar.</p>' +
+      '<div class="snd-bar"><i></i></div>' +
+      '<div class="snd-acts"><a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' + url + '">' + ICON.wa + 'Abrir o WhatsApp</a><button type="button" class="snd-x">Fechar</button></div>' +
+      "</div>";
     document.body.appendChild(ov);
     const veil = $(".snd-veil", ov), road = $(".snd-road", ov), clone = $(".snd-btn", ov), cloneIn = $(".snd-btn-in", ov);
-    const pawn = $(".snd-pawn", ov), cart = $(".snd-cart", ov), msg = $(".snd-msg", ov);
+    const pawn = $(".snd-pawn", ov), cart = $(".snd-cart", ov), card = $(".snd-card", ov), bar = $(".snd-bar i", ov);
     const sword = $(".snd-sword", ov), incart = $(".snd-incart", ov), wheels = $$(".snd-wheel", ov);
     clone.style.background = cs.backgroundColor; clone.style.color = cs.color; clone.style.font = cs.font;
     road.style.top = groundY + "px";
-    msg.style.top = Math.max(16, groundY - 124 * S - 64) + "px";
     pawn.style.transformOrigin = 16 * S + "px " + 46 * S + "px";
-    $("#route-live").textContent = "Mensagem pronta. Abrindo o WhatsApp.";
-    let t0 = performance.now(), aberto = false;
+    let estado = "anima"; // anima → aberto | bloqueado
+    const encerrar = () => {
+      if (!ov.isConnected) return;
+      ov.remove(); enviando = false;
+      document.removeEventListener("keydown", tecla); document.removeEventListener("visibilitychange", oculto);
+    };
+    const tecla = (e) => { if (e.key === "Escape" && estado === "bloqueado") encerrar(); };
+    const oculto = () => { if (document.hidden && estado === "aberto") encerrar(); };
+    document.addEventListener("keydown", tecla); document.addEventListener("visibilitychange", oculto);
+    $(".snd-acts a", ov).addEventListener("click", () => setTimeout(encerrar, 250));
+    $(".snd-x", ov).addEventListener("click", encerrar);
+    veil.addEventListener("click", () => { if (estado === "bloqueado") encerrar(); });
+    // a abertura usa o relógio do clique, não os quadros, para não passar do limite do navegador
+    setTimeout(() => {
+      if (!ov.isConnected) return;
+      if (tentarAbrir(url)) {
+        estado = "aberto";
+        $(".snd-sub", ov).textContent = "Conversa aberta no WhatsApp. É só tocar em enviar.";
+        $("#route-live").textContent = "WhatsApp aberto.";
+      } else {
+        estado = "bloqueado";
+        ov.classList.add("is-blocked"); ov.removeAttribute("aria-hidden");
+        $(".snd-sub", ov).textContent = "Toque no botão para abrir a conversa no WhatsApp.";
+        $("#route-live").textContent = "Mensagem pronta. Toque em Abrir o WhatsApp.";
+        $(".snd-acts a", ov).focus({ preventScroll: true });
+      }
+    }, Math.max(0, T.abre - (performance.now() - t0)));
     function quadro(now) {
+      if (!ov.isConnected) return;
       const t = now - t0;
       // 1. o botão encolhe até virar a cabeça do peão
-      const km = eInOut(fase(0, 420, t));
+      const km = eInOut(fase(T.morph[0], T.morph[1], t));
       const cw = lerp(r.width, 22 * S, km), ch = lerp(r.height, 22 * S, km);
       const cx = lerp(bcx, pawnX, km), cy = lerp(bcy, groundY - 34 * S, km);
-      Object.assign(clone.style, { left: cx - cw / 2 + "px", top: cy - ch / 2 + "px", width: cw + "px", height: ch + "px", borderRadius: lerp(parseFloat(cs.borderRadius) || 14, ch / 2, km) + "px", opacity: String(1 - fase(320, 440, t)) });
-      cloneIn.style.opacity = String(1 - fase(0, 140, t));
-      // 2. a carroça entra e depois parte
-      let cartX = lerp(cartStart, cartStop, eOut(fase(380, 1250, t)));
-      if (t >= 2050) cartX = lerp(cartStop, cartEnd, eIn(fase(2050, 2800, t)));
+      Object.assign(clone.style, { left: cx - cw / 2 + "px", top: cy - ch / 2 + "px", width: cw + "px", height: ch + "px", borderRadius: lerp(parseFloat(cs.borderRadius) || 14, ch / 2, km) + "px", opacity: String(1 - fase(T.some[0], T.some[1], t)) });
+      cloneIn.style.opacity = String(1 - fase(T.texto[0], T.texto[1], t));
+      // 2. a carroça entra, espera e parte até sair inteira da tela
+      let cartX = lerp(cartStart, cartStop, eOut(fase(T.entra[0], T.entra[1], t)));
+      if (t >= T.sai[0]) { const k = fase(T.sai[0], T.sai[1], t); cartX = lerp(cartStop, cartEnd, k * k); }
       cart.style.transform = "translate(" + cartX.toFixed(1) + "px," + (groundY - 122 * S).toFixed(1) + "px)";
       const giro = ((cartX - cartStart) / (15 * S)) * (180 / Math.PI);
       wheels.forEach((w) => w.setAttribute("transform", "rotate(" + giro.toFixed(1) + " " + w.dataset.cx + " 106)"));
-      // 3. o peão aparece, pega impulso e pula para dentro
-      const ka = fase(300, 520, t), kh = fase(1300, 1700, t);
+      // 3. o peão aparece, agacha e pula para dentro
+      const ka = fase(T.peao[0], T.peao[1], t), kh = fase(T.pulo[0], T.pulo[1], t);
       let sx = lerp(0.4, 1, eBack(ka)), sy = sx, py = groundY, px = pawnX;
-      if (t > 1250 && t < 1300) sy *= 1 - 0.12 * Math.sin(Math.PI * fase(1250, 1300, t));
-      if (kh > 0) { px = lerp(pawnX, slotX, eInOut(kh)); py = lerp(groundY, bedY, eOut(kh)) - Math.sin(Math.PI * kh) * 40 * S; sy *= 1 + 0.08 * Math.sin(Math.PI * kh); }
-      pawn.style.opacity = t >= 1700 ? "0" : String(fase(300, 380, t));
+      if (t > T.agacha[0] && t < T.agacha[1]) sy *= 1 - 0.14 * Math.sin(Math.PI * fase(T.agacha[0], T.agacha[1], t));
+      if (kh > 0) { px = lerp(pawnX, slotX, eInOut(kh)); py = lerp(groundY, bedY, eOut(kh)) - Math.sin(Math.PI * kh) * 44 * S; sy *= 1 + 0.08 * Math.sin(Math.PI * kh); }
+      pawn.style.opacity = t >= T.pulo[1] ? "0" : String(fase(T.peao[0], T.peao[0] + 100, t));
       pawn.style.transform = "translate(" + (px - 16 * S).toFixed(1) + "px," + (py - 46 * S).toFixed(1) + "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
-      incart.setAttribute("opacity", t >= 1700 ? "1" : "0");
+      incart.setAttribute("opacity", t >= T.pulo[1] ? "1" : "0");
       // 4. o rei aponta a espada para frente
-      const ang = lerp(-100, -40, eBack(fase(1700, 2050, t)));
+      const ang = lerp(-100, -40, eBack(fase(T.espada[0], T.espada[1], t)));
       sword.setAttribute("transform", "translate(183 56) rotate(" + ang.toFixed(1) + ")");
-      // 5. mensagem, véu e WhatsApp
-      msg.style.opacity = String(fase(1800, 2000, t) * (1 - fase(2600, 2850, t)));
-      veil.style.opacity = road.style.opacity = String(1 - fase(2600, 2900, t));
-      if (!aberto && t >= 2650) { aberto = true; abrirWhatsApp(url); }
-      if (t >= 2900) { ov.remove(); enviando = false; return; }
+      // 5. a carroça já saiu: cartão final, barra e WhatsApp
+      road.style.opacity = String(1 - fase(T.chao[0], T.chao[1], t));
+      const kc = fase(T.cartao[0], T.cartao[1], t);
+      card.style.opacity = String(kc);
+      card.style.transform = "translate(-50%,-50%) scale(" + lerp(0.9, 1, eBack(kc)).toFixed(3) + ")";
+      bar.style.transform = "scaleX(" + eInOut(fase(T.barra[0], T.barra[1], t)).toFixed(3) + ")";
+      if (estado === "bloqueado") return; // fica parado com o botão até a pessoa tocar
+      if (estado === "aberto") {
+        const kf = fase(T.fim[0], T.fim[1], t);
+        ov.style.opacity = String(1 - kf);
+        if (kf >= 1) { encerrar(); return; }
+      }
       requestAnimationFrame(quadro);
     }
     quadro(t0);
@@ -1357,7 +1408,7 @@ var PARTICULAR_ESGOTADO = true;
     // os que já estão dentro de um formulário e os contatos das páginas de privacidade e termos (pedidos sobre dados pessoais)
     document.addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="https://wa.me/"]');
-      if (!a || a.closest("dialog") || a.closest(".legal") || ("insc" in a.dataset && $("#insc"))) return;
+      if (!a || a.closest("dialog, .snd, .snd-toast") || a.closest(".legal") || ("insc" in a.dataset && $("#insc"))) return;
       e.preventDefault();
       open(a);
     });
