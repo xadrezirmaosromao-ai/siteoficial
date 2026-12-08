@@ -1353,3 +1353,26 @@ body.dlg-open { overflow: hidden; }
 .snd.is-blocked .snd-bar { display: none; }
 .snd.is-blocked .snd-acts { display: flex; }
 .snd-toast { position: fixed; z-index: 9998; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; width: max-content; max-width: calc(100% - 32px); padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6); }
+
+/* ───────── Hero mais curta + globo de neve (Início) ───────── */
+.hero { min-height: 0; padding: calc(env(safe-area-inset-top, 0px) + 116px) 0 60px; }
+body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 116px + var(--bar-h, 40px)); }
+.hero-globe { display: none; }
+@media (min-width: 1000px) {
+  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: stretch; column-gap: 1vw;
+    padding-left: max(32px, calc((100vw - 1240px) / 2)); padding-right: max(16px, calc((100vw - 1240px) / 2 - 40px)); padding-bottom: 32px; text-align: left; }
+  .hero > .container { max-width: none; margin: 0; padding: 0 0 28px; align-self: center; }
+  .hero h1 { font-size: clamp(2.4rem, 4.2vw, 4.2rem); }
+  .hero .btn-row { flex-wrap: nowrap; }
+  .hero .btn-row, .hero-pillars { justify-content: flex-start; }
+  .hero::after { background: radial-gradient(55% 60% at 30% 50%, rgba(var(--bg-rgb),.82), rgba(var(--bg-rgb),.25) 70%, transparent); }
+  .hero-globe { display: block; position: relative; z-index: 1; width: 100%; height: 100%; min-height: 440px; background: #000;
+    -webkit-mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); mask-image: radial-gradient(52% 50% at 50% 50%, #000 72%, transparent 100%); }
+}
+.hero-globe:focus-visible { -webkit-mask-image: none; mask-image: none; }
+.js .hero .hero-globe { opacity: 0; animation: fadeIn .8s ease forwards; animation-delay: 1.3s; }
+@media (max-width: 767px) {
+  .hero { padding: calc(env(safe-area-inset-top, 0px) + 84px) 0 48px; }
+  body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 84px + var(--bar-h, 40px)); }
+}
+@media (prefers-reduced-motion: reduce) { .js .hero .hero-globe { opacity: 1; animation: none; } }
