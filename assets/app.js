@@ -870,6 +870,121 @@ var PARTICULAR_ESGOTADO = true;
     box.insertAdjacentHTML("beforeend", html + "</tbody>");
   })();
 
+  /* ───────── Animação de envio: o botão vira peão e a carroça leva ao WhatsApp ─────────
+     Uma linha de tempo, um rAF. Tudo é medido em "unidades da carroça" (viewBox 262 × 124)
+     e convertido para pixels pela escala S, que acompanha a largura da tela.
+     0–440 ms     o botão encolhe e vira um peão azul
+     380–1250     a carroça entra pela esquerda e para com a vaga vazia ao lado do peão
+     1250–1700    o peão pega impulso e pula para dentro
+     1700–2050    o rei aponta a espada para frente
+     2050–2800    a carroça parte para a direita; o WhatsApp abre em 2650
+     2600–2900    o véu some                                                              */
+  const PECA_BASE = '<rect class="snd-piece" x="-13" y="-6" width="26" height="6" rx="2"/>';
+  const PECA = {
+    pawn: PECA_BASE + '<path class="snd-piece" d="M-9 -6C-8 -14-4 -20-4 -24H4C4 -20 8 -14 9 -6Z"/><rect class="snd-piece" x="-7" y="-27" width="14" height="4" rx="2"/><circle class="snd-piece" cx="0" cy="-34" r="8"/>',
+    rook: PECA_BASE + '<path class="snd-piece" d="M-10 -6L-8 -34H8L10 -6Z"/><path class="snd-piece" d="M-12 -34H12V-46H7V-41H2.5V-46H-2.5V-41H-7V-46H-12Z"/>',
+    knight: PECA_BASE + '<path class="snd-piece" d="M-10 -6L-9 -20C-12 -28-10 -40-2 -46L1 -51L4 -45C10 -42 14 -34 15 -28L13 -24L6 -26C3 -24 3 -18 9 -6Z"/><circle cx="3" cy="-38" r="1.7" fill="#0b1530"/>',
+    bishop: PECA_BASE + '<path class="snd-piece" d="M-8 -6C-7 -14-4 -20-4 -26H4C4 -20 7 -14 8 -6Z"/><rect class="snd-piece" x="-8" y="-29" width="16" height="4" rx="2"/><path class="snd-piece" d="M0 -50C9 -42 10 -34 0 -29C-10 -34-9 -42 0 -50Z"/><path class="snd-detail" d="M3.5 -44L-1.5 -37"/><circle class="snd-piece" cx="0" cy="-52.5" r="2.6"/>',
+    queen: PECA_BASE + '<path class="snd-piece" d="M-9 -6C-8 -16-5 -26-5 -32H5C5 -26 8 -16 9 -6Z"/><rect class="snd-piece" x="-8" y="-35" width="16" height="4" rx="2"/><path class="snd-piece" d="M-10 -35L-12 -48L-6 -41L0 -51L6 -41L12 -48L10 -35Z"/><circle class="snd-piece" cx="-12" cy="-50" r="2.3"/><circle class="snd-piece" cx="0" cy="-53" r="2.3"/><circle class="snd-piece" cx="12" cy="-50" r="2.3"/>',
+    king: PECA_BASE + '<path class="snd-piece" d="M-9 -6C-8 -16-5 -28-5 -34H5C5 -28 8 -16 9 -6Z"/><rect class="snd-piece" x="-9" y="-37" width="18" height="4" rx="2"/><path class="snd-piece" d="M-9 -37C-11 -44-7 -50 0 -50C7 -50 11 -44 9 -37Z"/><path class="snd-piece" d="M-1.6 -61H1.6V-57.5H5V-54.3H1.6V-50H-1.6V-54.3H-5V-57.5H-1.6Z"/>',
+  };
+  const RODA = (cx) => '<g class="snd-wheel" data-cx="' + cx + '"><circle class="tire" cx="' + cx + '" cy="106" r="15"/>' +
+    [0, 45, 90, 135].map((a) => { const r = a * Math.PI / 180, dx = Math.cos(r) * 13, dy = Math.sin(r) * 13; return '<line x1="' + (cx - dx).toFixed(1) + '" y1="' + (106 - dy).toFixed(1) + '" x2="' + (cx + dx).toFixed(1) + '" y2="' + (106 + dy).toFixed(1) + '"/>'; }).join("") +
+    '<circle class="hub" cx="' + cx + '" cy="106" r="4"/></g>';
+  const CARROCA_SVG =
+    '<line x1="9" y1="80" x2="9" y2="26" stroke="#e9eef5" stroke-width="2.4" stroke-linecap="round"/><path class="snd-flag" d="M10 27L32 33L10 39Z"/>' +
+    [["rook", 30], ["knight", 66], ["bishop", 102], ["queen", 138], ["king", 174]].map(([k, x]) => '<g transform="translate(' + x + ' 80)">' + PECA[k] + "</g>").join("") +
+    '<g class="snd-swordg"><g class="snd-sword"><circle class="snd-guard" cx="-7" cy="0" r="2.4"/><rect class="snd-guard" x="-6" y="-2" width="7" height="4" rx="1.5"/><rect class="snd-guard" x="1" y="-6.5" width="3" height="13" rx="1.2"/><path class="snd-blade" d="M4 -2.6H30L37 0L30 2.6H4Z"/></g></g>' +
+    '<g class="snd-incart" transform="translate(214 80)" opacity="0">' + PECA.pawn.replace(/snd-piece/g, "snd-piece snd-blue") + "</g>" +
+    '<rect class="snd-wood" x="4" y="80" width="234" height="22" rx="4"/><line class="snd-plank" x1="10" y1="87.5" x2="232" y2="87.5"/><line class="snd-plank" x1="10" y1="94.5" x2="232" y2="94.5"/>' +
+    '<rect class="snd-rim" x="0" y="76" width="242" height="7" rx="3.5"/>' + RODA(52) + RODA(190);
+  const PAWN_SVG = PECA.pawn.replace(/snd-piece/g, "snd-piece snd-blue");
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const fase = (a, b, t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const eOut = (k) => 1 - Math.pow(1 - k, 3), eIn = (k) => k * k * k, eInOut = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const eBack = (k) => { const c = 1.7; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  function abrirWhatsApp(url) {
+    let w = null;
+    try { w = window.open(url, "_blank"); if (w) w.opener = null; } catch (e) { w = null; }
+    if (w) return;
+    if (MODE === "pages") { location.href = url; return; }
+    // na prévia (página única) o navegador pode bloquear a janela: oferece o link
+    const old = $(".snd-toast"); if (old) old.remove();
+    document.body.insertAdjacentHTML("beforeend", '<div class="snd-toast" role="status"><span>Sua mensagem está pronta.</span><a class="btn btn-primary" target="_blank" rel="noopener noreferrer" href="' + url + '">' + ICON.wa + "Abrir o WhatsApp</a></div>");
+    const tst = $(".snd-toast");
+    $("a", tst).addEventListener("click", () => setTimeout(() => tst.remove(), 200));
+    setTimeout(() => { if (tst.isConnected) tst.remove(); }, 12000);
+  }
+  let enviando = false;
+  function enviarComCarroca(btn, url, fecharForm) {
+    if (enviando) return;
+    if (reduced) { fecharForm(); abrirWhatsApp(url); return; }
+    enviando = true;
+    const r = btn.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    const cs = getComputedStyle(btn);
+    fecharForm();
+    const S = Math.min(1.6, Math.max(0.72, vw / 520));
+    const groundY = Math.min(vh - 14, Math.max(124 * S + 90, r.top + r.height / 2 + 21 * S));
+    const bcx = r.left + r.width / 2, bcy = r.top + r.height / 2;
+    const SLOT = 214;
+    // a carroça para com a frente logo atrás do peão; ele pula para a vaga da frente
+    const pawnX = Math.min(vw - 24 * S, Math.max(bcx, 10 + 260 * S));
+    const cartStop = pawnX - 260 * S, cartStart = -262 * S - 30, cartEnd = vw + 40;
+    const slotX = cartStop + SLOT * S;
+    const bedY = groundY - 42 * S;
+    const ov = document.createElement("div");
+    ov.className = "snd"; ov.setAttribute("aria-hidden", "true");
+    ov.innerHTML = '<div class="snd-veil"></div><div class="snd-road"></div>' +
+      '<div class="snd-btn"><span class="snd-btn-in">' + btn.innerHTML + "</span></div>" +
+      '<svg class="snd-pawn" viewBox="-16 -46 32 48" width="' + 32 * S + '" height="' + 48 * S + '">' + PAWN_SVG + "</svg>" +
+      '<svg class="snd-cart" viewBox="0 0 262 124" width="' + 262 * S + '" height="' + 124 * S + '">' + CARROCA_SVG + "</svg>" +
+      '<p class="snd-msg">' + ICON.wa + "Mensagem pronta! Abrindo o WhatsApp…</p>";
+    document.body.appendChild(ov);
+    const veil = $(".snd-veil", ov), road = $(".snd-road", ov), clone = $(".snd-btn", ov), cloneIn = $(".snd-btn-in", ov);
+    const pawn = $(".snd-pawn", ov), cart = $(".snd-cart", ov), msg = $(".snd-msg", ov);
+    const sword = $(".snd-sword", ov), incart = $(".snd-incart", ov), wheels = $$(".snd-wheel", ov);
+    clone.style.background = cs.backgroundColor; clone.style.color = cs.color; clone.style.font = cs.font;
+    road.style.top = groundY + "px";
+    msg.style.top = Math.max(16, groundY - 124 * S - 64) + "px";
+    pawn.style.transformOrigin = 16 * S + "px " + 46 * S + "px";
+    $("#route-live").textContent = "Mensagem pronta. Abrindo o WhatsApp.";
+    let t0 = performance.now(), aberto = false;
+    function quadro(now) {
+      const t = now - t0;
+      // 1. o botão encolhe até virar a cabeça do peão
+      const km = eInOut(fase(0, 420, t));
+      const cw = lerp(r.width, 22 * S, km), ch = lerp(r.height, 22 * S, km);
+      const cx = lerp(bcx, pawnX, km), cy = lerp(bcy, groundY - 34 * S, km);
+      Object.assign(clone.style, { left: cx - cw / 2 + "px", top: cy - ch / 2 + "px", width: cw + "px", height: ch + "px", borderRadius: lerp(parseFloat(cs.borderRadius) || 14, ch / 2, km) + "px", opacity: String(1 - fase(320, 440, t)) });
+      cloneIn.style.opacity = String(1 - fase(0, 140, t));
+      // 2. a carroça entra e depois parte
+      let cartX = lerp(cartStart, cartStop, eOut(fase(380, 1250, t)));
+      if (t >= 2050) cartX = lerp(cartStop, cartEnd, eIn(fase(2050, 2800, t)));
+      cart.style.transform = "translate(" + cartX.toFixed(1) + "px," + (groundY - 122 * S).toFixed(1) + "px)";
+      const giro = ((cartX - cartStart) / (15 * S)) * (180 / Math.PI);
+      wheels.forEach((w) => w.setAttribute("transform", "rotate(" + giro.toFixed(1) + " " + w.dataset.cx + " 106)"));
+      // 3. o peão aparece, pega impulso e pula para dentro
+      const ka = fase(300, 520, t), kh = fase(1300, 1700, t);
+      let sx = lerp(0.4, 1, eBack(ka)), sy = sx, py = groundY, px = pawnX;
+      if (t > 1250 && t < 1300) sy *= 1 - 0.12 * Math.sin(Math.PI * fase(1250, 1300, t));
+      if (kh > 0) { px = lerp(pawnX, slotX, eInOut(kh)); py = lerp(groundY, bedY, eOut(kh)) - Math.sin(Math.PI * kh) * 40 * S; sy *= 1 + 0.08 * Math.sin(Math.PI * kh); }
+      pawn.style.opacity = t >= 1700 ? "0" : String(fase(300, 380, t));
+      pawn.style.transform = "translate(" + (px - 16 * S).toFixed(1) + "px," + (py - 46 * S).toFixed(1) + "px) scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")";
+      incart.setAttribute("opacity", t >= 1700 ? "1" : "0");
+      // 4. o rei aponta a espada para frente
+      const ang = lerp(-100, -40, eBack(fase(1700, 2050, t)));
+      sword.setAttribute("transform", "translate(183 56) rotate(" + ang.toFixed(1) + ")");
+      // 5. mensagem, véu e WhatsApp
+      msg.style.opacity = String(fase(1800, 2000, t) * (1 - fase(2600, 2850, t)));
+      veil.style.opacity = road.style.opacity = String(1 - fase(2600, 2900, t));
+      if (!aberto && t >= 2650) { aberto = true; abrirWhatsApp(url); }
+      if (t >= 2900) { ov.remove(); enviando = false; return; }
+      requestAnimationFrame(quadro);
+    }
+    quadro(t0);
+    requestAnimationFrame(quadro);
+  }
+
   /* ───────── Formulário de inscrição (antes do WhatsApp) ───────── */
   (function inscricao() {
     const dlg = $("#insc");
@@ -968,7 +1083,8 @@ var PARTICULAR_ESGOTADO = true;
         return;
       }
       if (window.va) window.va("event", { name: "Formulário de inscrição", data: { interesse: ctx.tipo } });
-      setTimeout(close, 300);
+      e.preventDefault();
+      enviarComCarroca(send, send.href, close);
     });
     document.addEventListener("click", (e) => {
       const a = e.target.closest("[data-insc]");
@@ -1052,6 +1168,198 @@ var PARTICULAR_ESGOTADO = true;
     if (more) more.addEventListener("click", () => {
       gal.classList.add("all"); more.parentElement.hidden = true;
       const next = items[6]; if (next) next.focus({ preventScroll: true });
+    });
+  })();
+
+  /* ───────── Depoimentos em carrossel 3D (coverflow) ───────── */
+  (function depoimentos() {
+    const root = $("#dep-cf");
+    if (!root) return;
+    const stage = $(".cf-stage", root), cards = $$(".cf-card", root), n = cards.length;
+    const prev = $("#cf-prev"), next = $("#cf-next"), bar = $(".cf-bar i", root), glow = $(".cf-glow", root), status = $("#cf-status"), dotsBox = $(".cf-dots", root);
+    const K = 140, C = 17; // mola: rigidez e amortecimento
+    let w = 400, index = 0, pos = 0, target = 0, vel = 0, raf = 0, last = 0, drag = null;
+    dotsBox.innerHTML = cards.map((c, i) => '<button type="button" class="cf-dot" aria-label="Mostrar depoimento ' + (i + 1) + " de " + n + '"><span></span></button>').join("");
+    const dots = $$(".cf-dot", dotsBox);
+    function layout() {
+      cards.forEach((c, i) => {
+        const d = i - pos, a = Math.abs(d), s = Math.sign(d);
+        let x, rot = 0, sc = 1, z = 0, op, bl = 0;
+        if (reduced) { x = d * (w + 16); op = Math.max(0, 1 - a); }
+        else {
+          x = s * Math.min(a, 1) * w * 0.62 + Math.max(0, a - 1) * w * 0.3 * s;
+          rot = Math.max(-1.4, Math.min(1.4, d)) * -38; sc = 1 - Math.min(a, 2) * 0.12; z = -Math.min(a, 2) * 120;
+          op = Math.max(0, 1 - a * 0.38); bl = Math.min(a, 2) * 1.6;
+        }
+        c.style.transform = "translateX(" + x.toFixed(2) + "px) translateZ(" + z.toFixed(1) + "px) rotateY(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(4) + ")";
+        c.style.opacity = op.toFixed(3);
+        c.style.zIndex = String(100 - Math.round(a * 10));
+        c.style.filter = bl > 0.05 ? "blur(" + bl.toFixed(2) + "px)" : "none";
+        c.style.visibility = op <= 0.01 ? "hidden" : "visible";
+        c.style.setProperty("--p1", (reduced ? 0 : d * -26).toFixed(1) + "px");
+        c.style.setProperty("--p2", (reduced ? 0 : d * -12).toFixed(1) + "px");
+        c.style.setProperty("--p3", (reduced ? 0 : d * 18).toFixed(1) + "px");
+      });
+      const f = n > 1 ? Math.max(0, Math.min(1, pos / (n - 1))) : 0;
+      bar.style.width = (f * 100).toFixed(2) + "%";
+      glow.style.background = "radial-gradient(60% 60% at " + (20 + 60 * f).toFixed(1) + "% 40%, rgba(0, 155, 255, .2), transparent)";
+    }
+    function size() {
+      const sw = stage.offsetWidth;
+      if (!sw) return;
+      w = Math.min(440, sw - (sw < 480 ? 24 : 40));
+      cards.forEach((c) => { c.style.width = w + "px"; c.style.marginLeft = -w / 2 + "px"; });
+      const hs = cards.map((c) => c.offsetHeight), H = Math.max.apply(null, hs);
+      stage.style.height = H + 6 + "px";
+      cards.forEach((c, i) => { c.style.top = Math.round((H - hs[i]) / 2) + "px"; });
+      layout();
+    }
+    function ui() {
+      prev.disabled = index === 0; next.disabled = index === n - 1;
+      dots.forEach((d, i) => d.setAttribute("aria-current", i === index ? "true" : "false"));
+      cards.forEach((c, i) => c.setAttribute("aria-hidden", i === index ? "false" : "true"));
+      status.textContent = "Depoimento " + (index + 1) + " de " + n + ": " + $(".cf-who b", cards[index]).textContent;
+    }
+    function tick(now) {
+      const dt = Math.min(0.032, (now - last) / 1000); last = now;
+      vel += (-K * (pos - target) - C * vel) * dt;
+      pos += vel * dt;
+      if (Math.abs(pos - target) < 0.0005 && Math.abs(vel) < 0.005) { pos = target; vel = 0; layout(); raf = 0; return; }
+      layout(); raf = requestAnimationFrame(tick);
+    }
+    function goTo(t, v) {
+      index = target = Math.max(0, Math.min(n - 1, t)); ui();
+      if (reduced) { pos = target; vel = 0; layout(); return; }
+      vel = v || 0; last = performance.now();
+      if (!raf) raf = requestAnimationFrame(tick);
+    }
+    prev.addEventListener("click", () => goTo(index - 1));
+    next.addEventListener("click", () => goTo(index + 1));
+    dots.forEach((d, i) => d.addEventListener("click", () => goTo(i)));
+    stage.addEventListener("keydown", (e) => {
+      const k = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: n - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault(); goTo(k);
+    });
+    // arrastar com impulso: os cards seguem o dedo e, ao soltar, param no card mais próximo
+    stage.addEventListener("pointerdown", (e) => {
+      if (reduced || (e.pointerType === "mouse" && e.button !== 0)) return;
+      stage.setPointerCapture(e.pointerId);
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      drag = { x: e.clientX, p: pos, t: performance.now(), v: 0, moved: 0 };
+      stage.classList.add("grabbing");
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const nextPos = Math.max(-0.4, Math.min(n - 0.6, drag.p - (e.clientX - drag.x) / (w * 0.62)));
+      const now = performance.now();
+      drag.v = ((nextPos - pos) / Math.max(1, now - drag.t)) * 1000; drag.t = now;
+      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
+      pos = nextPos; layout();
+    });
+    function up(e) {
+      if (!drag) return;
+      const d = drag; drag = null; stage.classList.remove("grabbing");
+      if (d.moved < 6 && e && e.type === "pointerup") {
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const card = hit && hit.closest(".cf-card");
+        const i = card ? cards.indexOf(card) : -1;
+        if (i >= 0 && i !== index) { goTo(i); return; }
+      }
+      goTo(Math.round(pos + d.v * 0.12), d.v);
+    }
+    stage.addEventListener("pointerup", up);
+    stage.addEventListener("pointercancel", up);
+    new ResizeObserver(size).observe(stage);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+    ui(); size();
+  })();
+
+  /* ───────── Formulário de contato (todos os outros botões do WhatsApp) ───────── */
+  (function contato() {
+    const probe = document.createElement("dialog");
+    if (typeof probe.showModal !== "function") return; // sem suporte: os botões seguem direto para o WhatsApp
+    const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    const chip = (name, val, label) => '<label class="chip-opt"><input type="radio" name="' + name + '" value="' + val + '"><span>' + (label || val) + "</span></label>";
+    document.body.insertAdjacentHTML("beforeend",
+      '<dialog class="insc" id="lead" aria-labelledby="lead-title"><form id="lead-form" novalidate>' +
+      '<header class="insc-head"><div><p class="kicker">Fale com a gente</p><h2 id="lead-title">Antes de abrir o WhatsApp</h2>' +
+      '<p class="insc-sub">Leva menos de um minuto. As respostas vão prontas na mensagem, para a gente te atender melhor.</p>' +
+      '<p class="insc-ctx" id="lead-ctx" hidden></p></div>' +
+      '<button type="button" class="insc-x" id="lead-x" aria-label="Fechar formulário">' + X + "</button></header>" +
+      '<div class="insc-body">' +
+      '<div class="fld" id="lf-nome"><label for="lead-nome">Nome completo</label><input id="lead-nome" name="nome" type="text" autocomplete="name" maxlength="100"></div>' +
+      '<div class="fld" id="lf-email"><label for="lead-email">E-mail</label><input id="lead-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"></div>' +
+      '<fieldset class="fld" id="lf-camp"><legend>Já participou de algum dos nossos campeonatos?</legend><div class="chips">' + chip("camp", "Sim") + chip("camp", "Não") + "</div></fieldset>" +
+      '<fieldset class="fld" id="lf-aulas"><legend>Tem interesse em aulas de xadrez?</legend><div class="chips">' + chip("aulas", "Sim") + chip("aulas", "Talvez") + chip("aulas", "Não") + "</div></fieldset>" +
+      "</div>" +
+      '<footer class="insc-foot"><p class="insc-err" id="lead-err" role="alert" hidden></p>' +
+      '<a class="btn btn-primary btn-block" id="lead-send" target="_blank" rel="noopener noreferrer" href="' + linkWA(MSG.geral) + '">' + ICON.wa + "Enviar pelo WhatsApp</a>" +
+      '<p class="insc-priv">Seus dados não ficam salvos no site: eles vão apenas na mensagem do WhatsApp. <a class="link" href="' + linkTo("privacidade") + '">Política de privacidade</a></p>' +
+      "</footer></form></dialog>");
+    const dlg = $("#lead"), form = $("#lead-form"), send = $("#lead-send"), ctxEl = $("#lead-ctx"), errEl = $("#lead-err"), nomeIn = $("#lead-nome");
+    const GENERIC = /^(falar no whatsapp|whatsapp|fale conosco no whatsapp|\(35\) 92001-0728)$/i;
+    let base = MSG.geral, origem = "geral", tried = false;
+    const data = () => { const f = new FormData(form); return { nome: String(f.get("nome") || "").trim().replace(/\s+/g, " "), email: String(f.get("email") || "").trim(), camp: f.get("camp"), aulas: f.get("aulas") }; };
+    function problems(d) {
+      const p = [];
+      if (!/^\S{2,}(\s+\S+)+$/.test(d.nome)) p.push(["lf-nome", "o nome completo (nome e sobrenome)"]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) p.push(["lf-email", "um e-mail válido"]);
+      if (!d.camp) p.push(["lf-camp", "se já participou dos nossos campeonatos"]);
+      if (!d.aulas) p.push(["lf-aulas", "se tem interesse em aulas"]);
+      return p;
+    }
+    const message = (d) => base + "\n\nNome completo: " + d.nome + "\nE-mail: " + d.email + "\nJá participou dos nossos campeonatos: " + (d.camp || "") + "\nInteresse em aulas de xadrez: " + (d.aulas || "");
+    function refresh() {
+      const d = data(), p = problems(d);
+      send.href = linkWA(message(d));
+      $$(".fld", form).forEach((f) => { const bad = tried && p.some((x) => x[0] === f.id); f.classList.toggle("invalid", bad); const inp = $("input", f); if (inp) inp.setAttribute("aria-invalid", bad ? "true" : "false"); });
+      if (tried) { errEl.hidden = !p.length; errEl.textContent = p.length ? "Falta preencher " + p.map((x) => x[1]).join(", ").replace(/, ([^,]*)$/, " e $1") + "." : ""; }
+      return p;
+    }
+    function open(a) {
+      let txt = "";
+      try { txt = new URL(a.href).searchParams.get("text") || ""; } catch (e) {}
+      base = txt || MSG.geral;
+      origem = (a.dataset.wa || a.dataset.origem || a.id || "link") + "@" + current;
+      const label = (a.getAttribute("aria-label") || a.textContent || "").replace(/\s+/g, " ").trim();
+      ctxEl.hidden = !label || GENERIC.test(label);
+      ctxEl.textContent = ctxEl.hidden ? "" : "Assunto: " + label;
+      tried = false; errEl.hidden = true;
+      refresh();
+      document.body.classList.add("dlg-open");
+      dlg.showModal();
+      if (!isMobile()) setTimeout(() => (nomeIn.value ? send : nomeIn).focus(), 30);
+    }
+    const close = () => dlg.close();
+    dlg.addEventListener("close", () => document.body.classList.remove("dlg-open"));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+    $("#lead-x").addEventListener("click", close);
+    $("a.link", dlg).addEventListener("click", close);
+    form.addEventListener("input", refresh);
+    form.addEventListener("change", refresh);
+    form.addEventListener("submit", (e) => { e.preventDefault(); send.click(); });
+    send.addEventListener("click", (e) => {
+      tried = true;
+      const p = refresh();
+      if (p.length) {
+        e.preventDefault();
+        const first = $("#" + p[0][0]);
+        first.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+        const inp = $("input", first); if (inp) inp.focus({ preventScroll: true });
+        return;
+      }
+      if (window.va) window.va("event", { name: "Formulário de contato", data: { origem: origem } });
+      e.preventDefault();
+      enviarComCarroca(send, send.href, close);
+    });
+    // todo link para o WhatsApp abre o formulário antes, menos: os do formulário das aulas (têm o seu),
+    // os que já estão dentro de um formulário e os contatos das páginas de privacidade e termos (pedidos sobre dados pessoais)
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="https://wa.me/"]');
+      if (!a || a.closest("dialog") || a.closest(".legal") || ("insc" in a.dataset && $("#insc"))) return;
+      e.preventDefault();
+      open(a);
     });
   })();
 
@@ -1266,7 +1574,7 @@ var PARTICULAR_ESGOTADO = true;
   /* ───────── Analytics (Vercel): cliques no WhatsApp ───────── */
   document.addEventListener("click", (e) => {
     const a = e.target.closest('a[href^="https://wa.me/"]');
-    if (a && !a.dataset.insc && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || a.dataset.origem || "plano") + "@" + current } });
+    if (a && a.closest(".legal") && window.va) window.va("event", { name: "WhatsApp", data: { origem: (a.dataset.wa || a.dataset.origem || "plano") + "@" + current } });
   });
 
   /* ───────── Início ───────── */
