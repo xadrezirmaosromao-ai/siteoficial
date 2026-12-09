@@ -1471,7 +1471,6 @@ void main(){
   function init() {
     var el = document.getElementById("hero-globe");
     if (!el || !window.SnowGlobe) return;
-    if (window.matchMedia && matchMedia("(max-width: 999px)").matches && !el.offsetParent) { var mq0 = matchMedia("(max-width: 999px)"); var later = function () { if (!mq0.matches) { mq0.removeEventListener && mq0.removeEventListener("change", later); init(); } }; if (mq0.addEventListener) mq0.addEventListener("change", later); return; }
     var root = document.documentElement;
     var light = function () { return root.getAttribute("data-theme") === "light"; };
     var PAL = { dark: { wall: "#000000", floor: "#000000" }, light: { wall: "#ffffff", floor: "#edf1f6" } };
