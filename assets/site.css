@@ -1354,26 +1354,13 @@ body.dlg-open { overflow: hidden; }
 .snd.is-blocked .snd-acts { display: flex; }
 .snd-toast { position: fixed; z-index: 9998; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; width: max-content; max-width: calc(100% - 32px); padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--text); font-weight: 600; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6); }
 
-/* ───────── Hero mais curta + globo de neve (Início) ───────── */
+/* ───────── Hero mais curta (Início) ───────── */
 .hero { min-height: 0; padding: calc(env(safe-area-inset-top, 0px) + 116px) 0 60px; }
 body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 116px + var(--bar-h, 40px)); }
-/* globo de neve: canto inferior direito da hero do Início */
-.hero-globe { position: absolute; z-index: 1; right: max(16px, 3vw); bottom: 20px; width: clamp(200px, 17vw, 280px); aspect-ratio: 4 / 5; background: #000; mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); }
-:root[data-theme="light"] .hero-globe { mix-blend-mode: multiply; }
-.hero-globe:focus-visible { -webkit-mask-image: none; mask-image: none; }
-.hero-globe > canvas { opacity: 0; transition: opacity .9s ease; }
-.hero-globe.sg-ready > canvas { opacity: 1; }
-@media (max-width: 999px) {
-  .hero { flex-direction: column; }
-  .hero-globe { position: relative; right: auto; bottom: auto; align-self: flex-end; width: 190px; margin: 4px max(12px, 3vw) -40px auto; }
-}
 @media (max-width: 767px) {
   .hero { padding: calc(env(safe-area-inset-top, 0px) + 84px) 0 48px; }
   body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 84px + var(--bar-h, 40px)); }
 }
-@media (max-width: 767px) { .hero-globe { width: 150px; margin-bottom: -32px; } }
-@media (prefers-reduced-motion: reduce) { .hero-globe > canvas { transition: none; } }
 
 /* animações contínuas pausam fora da tela */
 .anim-off .hp, .anim-off .marquee-track { animation-play-state: paused; }
