@@ -159,7 +159,7 @@ p { margin: 0; }
   position: relative; isolation: isolate;
   display: flex; align-items: center; gap: 4px; padding: 4px;
   border-radius: 999px; border: 1px solid var(--line);
-  background: rgba(var(--bg-rgb), 0.62); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  background: rgba(var(--bg-rgb), 0.62); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 .nav-item {
@@ -225,8 +225,8 @@ main { padding-bottom: 24px; }
 }
 .hero-paths { position: absolute; inset: 0; z-index: -1; color: var(--blue); }
 .hero-paths .hp { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; will-change: transform, opacity; }
-.hero-paths .hp-a { animation: driftA 19s ease-in-out infinite alternate, breathe 7s ease-in-out infinite alternate; }
-.hero-paths .hp-b { animation: driftB 23s ease-in-out infinite alternate, breathe 9s ease-in-out -3s infinite alternate; }
+.hero-paths .hp-a { opacity: .85; animation: driftA 19s ease-in-out infinite alternate; }
+.hero-paths .hp-b { opacity: .75; animation: driftB 23s ease-in-out infinite alternate; }
 @keyframes driftA { from { transform: translate3d(-2.5%, 1%, 0) scale(1.02); } to { transform: translate3d(2.5%, -1.5%, 0) scale(1.07); } }
 @keyframes driftB { from { transform: translate3d(2%, -1%, 0) scale(1.06); } to { transform: translate3d(-2.5%, 1.5%, 0) scale(1.02); } }
 @keyframes breathe { from { opacity: .55; } to { opacity: 1; } }
@@ -1357,20 +1357,23 @@ body.dlg-open { overflow: hidden; }
 /* ───────── Hero mais curta + globo de neve (Início) ───────── */
 .hero { min-height: 0; padding: calc(env(safe-area-inset-top, 0px) + 116px) 0 60px; }
 body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 116px + var(--bar-h, 40px)); }
-.hero-globe { position: absolute; z-index: 1; right: max(16px, 3vw); bottom: 28px; width: clamp(210px, 19vw, 300px); aspect-ratio: 4 / 5; background: #000; mix-blend-mode: screen;
+/* globo de neve: canto inferior direito da hero do Início */
+.hero-globe { position: absolute; z-index: 1; right: max(16px, 3vw); bottom: 20px; width: clamp(200px, 17vw, 280px); aspect-ratio: 4 / 5; background: #000; mix-blend-mode: screen;
   -webkit-mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(58% 54% at 50% 50%, #000 70%, transparent 100%); }
 :root[data-theme="light"] .hero-globe { mix-blend-mode: multiply; }
 .hero-globe:focus-visible { -webkit-mask-image: none; mask-image: none; }
 .hero-globe > canvas { opacity: 0; transition: opacity .9s ease; }
 .hero-globe.sg-ready > canvas { opacity: 1; }
-/* celular e tablet: o globo vai para baixo dos pilares, centralizado */
 @media (max-width: 999px) {
   .hero { flex-direction: column; }
-  .hero-globe { position: relative; right: auto; bottom: auto; width: 220px; margin: 12px auto -36px; }
+  .hero-globe { position: relative; right: auto; bottom: auto; align-self: flex-end; width: 190px; margin: 4px max(12px, 3vw) -40px auto; }
 }
 @media (max-width: 767px) {
   .hero { padding: calc(env(safe-area-inset-top, 0px) + 84px) 0 48px; }
   body.has-bar .hero { padding-top: calc(env(safe-area-inset-top, 0px) + 84px + var(--bar-h, 40px)); }
-  .hero-globe { width: 180px; margin: 8px auto -28px; }
 }
+@media (max-width: 767px) { .hero-globe { width: 150px; margin-bottom: -32px; } }
 @media (prefers-reduced-motion: reduce) { .hero-globe > canvas { transition: none; } }
+
+/* animações contínuas pausam fora da tela */
+.anim-off .hp, .anim-off .marquee-track { animation-play-state: paused; }

@@ -1653,6 +1653,13 @@ var PARTICULAR_ESGOTADO = true;
     window.addEventListener("resize", paint);
   })();
 
+  /* ───────── Pausa animações contínuas fora da tela ───────── */
+  (function pauseOffscreen() {
+    if (typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("anim-off", !e.isIntersecting)));
+    $$(".hero, .marquee").forEach((el) => io.observe(el));
+  })();
+
   /* ───────── WhatsApp flutuante ───────── */
   setTimeout(() => $("#wa-float").classList.add("show"), 1000);
   (function waHide() {
